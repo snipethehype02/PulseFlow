@@ -9,7 +9,7 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      // ─── PulseFlow design tokens ───────────────────────────────────────────
+      // ─── Virelon design tokens ────────────────────────────────────────────
       colors: {
         canvas: "var(--pf-canvas)",
         surface: "var(--pf-surface)",

@@ -1,11 +1,11 @@
 [package]
-name = "pulseflow"
+name = "virelon"
 version = "0.1.0"
-description = "PulseFlow — Windows desktop hospital workflow application"
-authors = ["PulseFlow Team"]
+description = "Virelon — Windows desktop hospital workflow application"
+authors = ["Virelon Team"]
 license = "UNLICENSED"
 repository = ""
-default-run = "pulseflow"
+default-run = "virelon"
 edition = "2021"
 rust-version = "1.77.2"
 

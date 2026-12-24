@@ -1,11 +1,11 @@
 {
-  "appName": "PulseFlow",
+  "appName": "Virelon",
   "appSubtitle": "अस्पताल वर्कफ़्लो",
   "appTagline": "रिसेप्शन, क्लिनिक, प्रयोगशाला और ऑपरेशन्स टीमों के लिए जुड़े हुए देखभाल हैंडऑफ।",
   "signIn": "साइन इन करें",
   "signOut": "साइन आउट",
   "loading": "लोड हो रहा है…",
-  "loadingApp": "PulseFlow लोड हो रहा है…",
+  "loadingApp": "Virelon लोड हो रहा है…",
   "saving": "सेव हो रहा है…",
   "search": "खोजें",
   "searchPatient": "मरीज़ खोजें",
@@ -171,7 +171,7 @@
     },
     "openHelp": "सहायता और शॉर्टकट",
     "helpTitle": "कीबोर्ड शॉर्टकट और सुलभता",
-    "helpDescription": "PulseFlow पूर्ण कीबोर्ड नेविगेशन और 100%, 125%, व 150% Windows स्केलिंग के लिए बनाया गया है।",
+    "helpDescription": "Virelon पूर्ण कीबोर्ड नेविगेशन और 100%, 125%, व 150% Windows स्केलिंग के लिए बनाया गया है।",
     "shortcuts": {
       "tabTitle": "Tab / Shift + Tab",
       "tabDesc": "स्पष्ट फ़ोकस रिंग के साथ आगे या पीछे के नियंत्रणों पर जाएं",
@@ -186,7 +186,7 @@
   },
   "showcase": {
     "title": "डिज़ाइन सिस्टम घटक",
-    "description": "पाँचों थीम और तीन भाषाओं में @pulseflow/ui घटकों का लाइव पूर्वावलोकन।",
+    "description": "पाँचों थीम और तीन भाषाओं में @virelon/ui घटकों का लाइव पूर्वावलोकन।",
     "buttonsTitle": "बटन",
     "buttonsDesc": "सभी प्रकारों में कम से कम 40px ऊँचाई और स्पष्ट कीबोर्ड फ़ोकस रिंग है।",
     "badgesTitle": "प्राथमिकता और स्थिति बैज",

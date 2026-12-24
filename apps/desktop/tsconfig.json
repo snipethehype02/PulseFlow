@@ -17,8 +17,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
-      "@pulseflow/ui": ["../../packages/ui/src/index.ts"],
-      "@pulseflow/localization": ["../../packages/localization/src/index.ts"]
+      "@virelon/ui": ["../../packages/ui/src/index.ts"],
+      "@virelon/localization": ["../../packages/localization/src/index.ts"]
     }
   },
   "include": [

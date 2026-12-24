@@ -12,5 +12,5 @@ fn main() {
             commands::get_app_version,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running PulseFlow");
+        .expect("error while running Virelon");
 }

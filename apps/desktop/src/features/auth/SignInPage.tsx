@@ -21,19 +21,19 @@ import {
   Input,
   StatusTrack,
   type HandoffStatus,
-} from "@pulseflow/ui";
+} from "@virelon/ui";
 import {
   LOCALE_META,
   SUPPORTED_LOCALES,
   normalizeLocale,
-} from "@pulseflow/localization";
+} from "@virelon/localization";
 import {
   FACILITY_OPTIONS,
   useSessionStore,
   type FacilityKey,
   type StaffMember,
 } from "../../lib/sessionStore";
-import { PulseFlowMark } from "../../components/brand/PulseFlowMark";
+import { VirelonMark } from "../../components/brand/VirelonMark";
 import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 import type { AppTheme } from "../../app/App";
 
@@ -98,7 +98,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
       {/* Top utility strip: language & theme */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b pf-glass-chrome px-4 sm:px-6 py-2.5">
         <div className="flex items-center gap-2.5">
-          <PulseFlowMark size={30} />
+          <VirelonMark size={30} />
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-lg font-bold tracking-tight text-ink">
               {t("appName")}
@@ -150,7 +150,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
             <div className="pf-glass-inner rounded-[22px] p-5 sm:p-7 flex flex-1 flex-col justify-between gap-6">
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
-                <PulseFlowMark size={44} />
+                <VirelonMark size={44} />
                 <div>
                   <h1 className="text-3xl font-bold tracking-tight text-ink leading-tight">
                     {t("appName")}

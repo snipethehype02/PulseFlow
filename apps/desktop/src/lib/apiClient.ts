@@ -1,5 +1,5 @@
 /**
- * PulseFlow API client
+ * Virelon API client
  * All requests go through this client — the desktop app never contacts a database directly.
  */
 

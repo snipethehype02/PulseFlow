@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "identifier": "main",
-  "description": "PulseFlow main window capabilities — minimal surface, no broad filesystem or shell access",
+  "description": "Virelon main window capabilities — minimal surface, no broad filesystem or shell access",
   "windows": ["main"],
   "permissions": [
     "core:app:default",

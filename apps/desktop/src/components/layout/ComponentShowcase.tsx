@@ -24,8 +24,8 @@ import {
   StatusTrack,
   type HandoffStatus,
   type WorkflowStatus,
-} from "@pulseflow/ui";
-import { formatTime } from "@pulseflow/localization";
+} from "@virelon/ui";
+import { formatTime } from "@virelon/localization";
 
 const ALL_STATUSES: readonly WorkflowStatus[] = [
   "ordered",

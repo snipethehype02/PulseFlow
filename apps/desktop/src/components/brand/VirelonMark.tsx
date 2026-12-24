@@ -1,15 +1,15 @@
 import { useId } from "react";
 
-export interface PulseFlowMarkProps {
+export interface VirelonMarkProps {
   size?: number;
   className?: string;
 }
 
 /**
- * Geometric PulseFlow logo mark with a dynamic theme-reactive gradient.
+ * Geometric Virelon logo mark with a dynamic theme-reactive gradient.
  * Inline SVG only: no external image assets.
  */
-export function PulseFlowMark({ size = 32, className }: PulseFlowMarkProps) {
+export function VirelonMark({ size = 32, className }: VirelonMarkProps) {
   const gradId = useId();
   return (
     <svg

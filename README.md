@@ -1,4 +1,4 @@
-# PulseFlow
+# Virelon
 
 Windows desktop hospital workflow application — Tauri 2 + React + Fastify + PostgreSQL.
 
@@ -25,7 +25,7 @@ Windows desktop hospital workflow application — Tauri 2 + React + Fastify + Po
 ```bash
 # 1. Clone
 git clone <repo-url>
-cd pulseflow
+cd virelon
 
 # 2. Install dependencies
 npm install
@@ -56,7 +56,7 @@ API docs: http://127.0.0.1:3000/docs
 ## Project structure
 
 ```
-pulseflow/
+virelon/
 ├─ apps/
 │  ├─ api/          ← Fastify API (Kiro owns)
 │  ├─ desktop/      ← Tauri + React (Antigravity owns)

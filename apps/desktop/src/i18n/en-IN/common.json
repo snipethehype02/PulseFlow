@@ -1,11 +1,11 @@
 {
-  "appName": "PulseFlow",
+  "appName": "Virelon",
   "appSubtitle": "Hospital Workflow",
   "appTagline": "Connected care handoffs for reception, clinic, laboratory, and operations teams.",
   "signIn": "Sign in",
   "signOut": "Sign out",
   "loading": "Loading…",
-  "loadingApp": "Loading PulseFlow…",
+  "loadingApp": "Loading Virelon…",
   "saving": "Saving…",
   "search": "Search",
   "searchPatient": "Search patient",
@@ -171,7 +171,7 @@
     },
     "openHelp": "Help & shortcuts",
     "helpTitle": "Keyboard Shortcuts & Accessibility",
-    "helpDescription": "PulseFlow is designed for full keyboard navigation and Windows display scaling at 100%, 125%, and 150%.",
+    "helpDescription": "Virelon is designed for full keyboard navigation and Windows display scaling at 100%, 125%, and 150%.",
     "shortcuts": {
       "tabTitle": "Tab / Shift + Tab",
       "tabDesc": "Move forward or backward through controls with visible focus rings",
@@ -186,7 +186,7 @@
   },
   "showcase": {
     "title": "Design System Components",
-    "description": "Live interactive showcase of @pulseflow/ui components across all five themes and three languages.",
+    "description": "Live interactive showcase of @virelon/ui components across all five themes and three languages.",
     "buttonsTitle": "Buttons",
     "buttonsDesc": "All variants maintain at least 40px click height and visible keyboard focus rings.",
     "badgesTitle": "Priority & Status Badges",

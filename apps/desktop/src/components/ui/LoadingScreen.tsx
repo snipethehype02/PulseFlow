@@ -1,6 +1,6 @@
 import { Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { PulseFlowMark } from "../brand/PulseFlowMark";
+import { VirelonMark } from "../brand/VirelonMark";
 
 export function LoadingScreen() {
   const { t } = useTranslation();
@@ -12,7 +12,7 @@ export function LoadingScreen() {
       aria-live="polite"
       aria-label={t("loadingApp")}
     >
-      <PulseFlowMark size={44} />
+      <VirelonMark size={44} />
       <div className="flex items-center gap-2.5 text-ink2">
         <Loader2
           className="h-5 w-5 animate-spin motion-reduce:animate-none text-action"

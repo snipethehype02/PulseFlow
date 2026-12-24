@@ -1,4 +1,4 @@
-# PulseFlow — Threat Model (WP1 draft)
+# Virelon — Threat Model (WP1 draft)
 
 **Status:** Draft — expand before WP4 security review
 
@@ -13,7 +13,7 @@
 ## Trust boundary diagram
 
 ```
-[Staff workstation] --HTTPS--> [PulseFlow API] --read-only--> [Hospital DB replica]
+[Staff workstation] --HTTPS--> [Virelon API] --read-only--> [Hospital DB replica]
                                       |
                               [PostgreSQL + SeaweedFS]
                                       |

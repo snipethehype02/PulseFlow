@@ -20,10 +20,10 @@ import {
   StatusTrack,
   type HandoffStatus,
   type PriorityLevel,
-} from "@pulseflow/ui";
-import { formatNumber } from "@pulseflow/localization";
+} from "@virelon/ui";
+import { formatNumber } from "@virelon/localization";
 import { runSharedTransition } from "../../lib/viewTransition";
-import { PulseFlowMark } from "../brand/PulseFlowMark";
+import { VirelonMark } from "../brand/VirelonMark";
 
 export type BentoDetailId = "vitals" | "summary" | "throughput" | "shift";
 
@@ -293,7 +293,7 @@ export function BentoOverview({
             <div className="flex flex-col gap-4">
               <div className="rounded-2xl border border-line bg-surface p-5 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
-                  <PulseFlowMark size={48} />
+                  <VirelonMark size={48} />
                   <div>
                     <h3 className="text-lg font-bold text-ink">{t("bento.nextSlotDoctor")}</h3>
                     <p className="text-sm text-ink2">{facilityLabel} · {t("bento.nextSlotDept")}</p>

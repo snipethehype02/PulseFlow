@@ -1,4 +1,4 @@
-# PulseFlow — Roles & Permissions
+# Virelon — Roles & Permissions
 
 ## Staff roles
 

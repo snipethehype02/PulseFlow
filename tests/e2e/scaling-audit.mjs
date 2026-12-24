@@ -1,5 +1,5 @@
 /**
- * Headless Chromium (Edge/Chrome) scaling & accessibility audit for PulseFlow WP3.
+ * Headless Chromium (Edge/Chrome) scaling & accessibility audit for Virelon WP3.
  *
  * Verifies:
  *  - Zero external CDN requests and zero console/page errors

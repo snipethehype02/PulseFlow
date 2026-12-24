@@ -1,4 +1,4 @@
-# PulseFlow — Architecture
+# Virelon — Architecture
 
 **Version:** 0.1.0 · **Date:** 24 December 2026
 
@@ -8,7 +8,7 @@
 Windows Workstations
   └─ Tauri 2 Desktop App (React + TypeScript + Vite)
        └─ HTTPS REST + SSE
-            └─ PulseFlow API (Fastify + Node.js LTS)
+            └─ Virelon API (Fastify + Node.js LTS)
                  ├─ PostgreSQL (clinical data, queue, audit, outbox)
                  ├─ SeaweedFS / approved S3 (private report PDFs)
                  ├─ Keycloak (OIDC, MFA, staff identity)

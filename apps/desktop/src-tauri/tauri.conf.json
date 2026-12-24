@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PulseFlow",
+  "productName": "Virelon",
   "version": "0.1.0",
-  "identifier": "com.pulseflow.app",
+  "identifier": "com.virelon.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "PulseFlow",
+        "title": "Virelon",
         "width": 1280,
         "height": 800,
         "minWidth": 1024,

@@ -44,13 +44,13 @@ import {
   type HandoffStatus,
   type PriorityLevel,
   type SortDirection,
-} from "@pulseflow/ui";
+} from "@virelon/ui";
 import {
   SUPPORTED_LOCALES,
   LOCALE_META,
   formatNumber,
   formatTime,
-} from "@pulseflow/localization";
+} from "@virelon/localization";
 import {
   FACILITY_OPTIONS,
   useSessionStore,
@@ -61,7 +61,7 @@ import {
   useConnectionStore,
   type ConnectionMode,
 } from "../../lib/connectionStore";
-import { PulseFlowMark } from "../brand/PulseFlowMark";
+import { VirelonMark } from "../brand/VirelonMark";
 import { ThemeSwitcher } from "../ui/ThemeSwitcher";
 import { BentoOverview } from "./BentoOverview";
 import { ComponentShowcase } from "./ComponentShowcase";
@@ -254,7 +254,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
         {/* Left: Brand + active user/role */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
-            <PulseFlowMark size={30} />
+            <VirelonMark size={30} />
             <span className="text-lg font-bold tracking-tight text-ink leading-tight">
               {t("appName")}
             </span>

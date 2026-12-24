@@ -82,7 +82,7 @@ test("index.html and globals.css keep strict local CSP, focus rings, and reduced
   assert.doesNotMatch(globalsCss, /#006B60/i, "Old greenish default color should be replaced");
 });
 
-test("@pulseflow/ui exports all required WP3 components", () => {
+test("@virelon/ui exports all required WP3 components", () => {
   const uiIndex = readFileSync(join(uiDir, "src/index.ts"), "utf-8");
   const required = [
     "Button",
@@ -115,6 +115,7 @@ test("UI components avoid hardcoded English text literals inside JSX", () => {
   const forbidden = [
     "Training Mode — Synthetic Data Only",
     "Loading PulseFlow",
+    "Loading Virelon",
     "Hospital Workflow",
     "Dev Mode — Synthetic Data Only",
     "In production, sign in",

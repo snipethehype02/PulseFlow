@@ -1,6 +1,6 @@
-# PulseFlow — API Contract v0.1
+# Virelon — API Contract v0.1
 
-Base URL: `http://127.0.0.1:3000` (dev) · `https://api.pulseflow.internal` (prod)
+Base URL: `http://127.0.0.1:3000` (dev) · `https://api.virelon.internal` (prod)
 
 All requests require `Authorization: Bearer <token>` except `/health`.
 All responses use `application/json`.

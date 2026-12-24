@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Locale } from "@pulseflow/localization";
+import type { Locale } from "@virelon/localization";
 
 export type FacilityKey = "central" | "north" | "east";
 
