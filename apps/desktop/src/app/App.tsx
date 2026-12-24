@@ -36,14 +36,23 @@ export default function App() {
   return (
     <>
       {isTrainingMode && (
-        <div className="training-mode-banner" role="status" aria-live="polite">
+        <div
+          style={{
+            background: "#FEF3C7",
+            borderBottom: "2px solid #D97706",
+            color: "#92400E",
+            fontWeight: 600,
+            textAlign: "center",
+            padding: "6px 16px",
+            fontSize: "13px",
+          }}
+          role="status"
+          aria-live="polite"
+        >
           ⚠️ Training Mode — Synthetic Data Only — Not for real patient records
         </div>
       )}
-      <AppShell
-        theme={theme}
-        onThemeChange={setTheme}
-      />
+      <AppShell theme={theme} onThemeChange={setTheme} />
     </>
   );
 }

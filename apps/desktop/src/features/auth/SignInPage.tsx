@@ -1,18 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useSessionStore } from "../../lib/sessionStore";
-import type { StaffMember } from "@pulseflow/contracts";
+import type { StaffMember } from "../../lib/sessionStore";
 
-/**
- * SignInPage — WP1 scaffold.
- * WP4 will replace this with real OIDC/Keycloak flow.
- * Currently provides a dev bypass for synthetic data testing.
- */
 export function SignInPage() {
   const { t, i18n } = useTranslation();
   const { setSession } = useSessionStore();
 
-  // Dev-only bypass: creates a synthetic session without hitting Keycloak
-  // This is removed in WP4 when real OIDC is wired
   function devSignIn(role: StaffMember["role"]) {
     const mockMember: StaffMember = {
       id: crypto.randomUUID(),
@@ -31,51 +24,115 @@ export function SignInPage() {
   }
 
   return (
-    <div className="flex h-screen w-screen items-center justify-center bg-canvas">
-      <div className="w-full max-w-sm bg-surface rounded-lg shadow-panel p-8 flex flex-col gap-6">
-        {/* Logo / wordmark */}
-        <div className="text-center">
-          <h1 className="text-3xl font-semibold text-action">{t("appName")}</h1>
-          <p className="text-sm text-ink2 mt-1">Hospital Workflow</p>
+    <div style={{
+      display: "flex",
+      height: "100vh",
+      width: "100vw",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "var(--pf-canvas)",
+    }}>
+      <div style={{
+        width: "100%",
+        maxWidth: "380px",
+        backgroundColor: "var(--pf-surface)",
+        borderRadius: "12px",
+        boxShadow: "0 4px 24px 0 rgb(0 0 0 / 0.10)",
+        padding: "40px 32px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "24px",
+      }}>
+        {/* Logo */}
+        <div style={{ textAlign: "center" }}>
+          <h1 style={{
+            fontSize: "32px",
+            fontWeight: 700,
+            color: "var(--pf-action)",
+            margin: 0,
+            letterSpacing: "-0.5px",
+          }}>
+            PulseFlow
+          </h1>
+          <p style={{ color: "var(--pf-ink2)", fontSize: "14px", marginTop: "4px" }}>
+            Hospital Workflow
+          </p>
         </div>
 
         {/* Language picker */}
-        <div className="flex justify-center gap-2">
+        <div style={{ display: "flex", justifyContent: "center", gap: "8px" }}>
           {(["en-IN", "gu-IN", "hi-IN"] as const).map((locale) => (
             <button
               key={locale}
               onClick={() => void i18n.changeLanguage(locale)}
-              className={`px-3 py-1 rounded text-sm border ${
-                i18n.language === locale
-                  ? "border-action bg-action text-action-fg"
-                  : "border-line text-ink2 hover:border-action"
-              }`}
-              aria-pressed={i18n.language === locale}
+              style={{
+                padding: "4px 14px",
+                borderRadius: "6px",
+                border: `1px solid ${i18n.language === locale ? "var(--pf-action)" : "var(--pf-line)"}`,
+                background: i18n.language === locale ? "var(--pf-action)" : "var(--pf-surface)",
+                color: i18n.language === locale ? "var(--pf-action-fg)" : "var(--pf-ink2)",
+                cursor: "pointer",
+                fontSize: "13px",
+                fontWeight: 500,
+              }}
             >
               {locale === "en-IN" ? "EN" : locale === "gu-IN" ? "ગુ" : "हि"}
             </button>
           ))}
         </div>
 
-        {/* Production: will be a "Sign in with hospital account" OIDC button */}
-        <div className="border border-line rounded-md p-4 bg-canvas">
-          <p className="text-xs text-urgent font-semibold mb-3 text-center">
-            DEV MODE — Synthetic sign-in only
+        {/* Dev sign-in buttons */}
+        <div style={{
+          border: "1px solid var(--pf-line)",
+          borderRadius: "8px",
+          padding: "16px",
+          backgroundColor: "var(--pf-canvas)",
+        }}>
+          <p style={{
+            fontSize: "11px",
+            color: "var(--pf-urgent)",
+            fontWeight: 600,
+            textAlign: "center",
+            marginBottom: "12px",
+            textTransform: "uppercase",
+            letterSpacing: "0.05em",
+          }}>
+            Dev Mode — Synthetic Data Only
           </p>
-          <div className="flex flex-col gap-2">
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
             {(["reception", "doctor", "laboratory", "operations"] as const).map((role) => (
               <button
                 key={role}
                 onClick={() => devSignIn(role)}
-                className="min-h-touch px-4 py-2 rounded border border-line bg-surface text-ink hover:bg-canvas hover:border-action text-sm text-left focus-visible:outline-action"
+                style={{
+                  minHeight: "40px",
+                  padding: "10px 16px",
+                  borderRadius: "6px",
+                  border: "1px solid var(--pf-line)",
+                  backgroundColor: "var(--pf-surface)",
+                  color: "var(--pf-ink)",
+                  cursor: "pointer",
+                  fontSize: "14px",
+                  textAlign: "left",
+                  fontWeight: 500,
+                  transition: "border-color 0.15s, background 0.15s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.target as HTMLButtonElement).style.borderColor = "var(--pf-action)";
+                  (e.target as HTMLButtonElement).style.backgroundColor = "var(--pf-canvas)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.target as HTMLButtonElement).style.borderColor = "var(--pf-line)";
+                  (e.target as HTMLButtonElement).style.backgroundColor = "var(--pf-surface)";
+                }}
               >
-                Sign in as {t(`roles.${role}`)}
+                {t(`roles.${role}`)}
               </button>
             ))}
           </div>
         </div>
 
-        <p className="text-xs text-ink2 text-center">
+        <p style={{ fontSize: "12px", color: "var(--pf-ink2)", textAlign: "center" }}>
           In production, sign in through your hospital identity provider.
         </p>
       </div>
