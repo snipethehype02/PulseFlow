@@ -1,26 +1,24 @@
+import { Loader2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { PulseFlowMark } from "../brand/PulseFlowMark";
+
 export function LoadingScreen() {
+  const { t } = useTranslation();
+
   return (
-    <div style={{
-      display: "flex",
-      height: "100vh",
-      width: "100vw",
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: "var(--pf-canvas)",
-    }}
+    <div
+      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-canvas px-4 text-ink"
       role="status"
-      aria-label="Loading PulseFlow"
+      aria-live="polite"
+      aria-label={t("loadingApp")}
     >
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "16px" }}>
-        <div style={{
-          width: "40px",
-          height: "40px",
-          borderRadius: "50%",
-          border: "4px solid var(--pf-line)",
-          borderTopColor: "var(--pf-action)",
-          animation: "spin 1s linear infinite",
-        }} aria-hidden="true" />
-        <span style={{ color: "var(--pf-ink2)", fontSize: "14px" }}>Loading PulseFlow…</span>
+      <PulseFlowMark size={44} />
+      <div className="flex items-center gap-2.5 text-ink2">
+        <Loader2
+          className="h-5 w-5 animate-spin motion-reduce:animate-none text-action"
+          aria-hidden="true"
+        />
+        <span className="text-base font-medium">{t("loadingApp")}</span>
       </div>
     </div>
   );

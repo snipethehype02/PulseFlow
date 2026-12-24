@@ -1,216 +1,190 @@
+@import "./fonts.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ─── Design tokens — Handoff Track (default light) ──────────────────────── */
 :root {
-  --pf-canvas:      #F4F7F6;
-  --pf-surface:     #FFFFFF;
-  --pf-ink:         #102A33;
-  --pf-ink2:        #3D5560;
-  --pf-action:      #006B60;
-  --pf-action-fg:   #FFFFFF;
-  --pf-urgent:      #874500;
-  --pf-emergency:   #B42318;
-  --pf-line:        #D5E0DD;
-  --pf-success:     #1A6B3C;
+  --pf-canvas:          #F4F7F6;
+  --pf-surface:         #FFFFFF;
+  --pf-surface-alt:     #EEF3F2;
+  --pf-ink:             #102A33;
+  --pf-ink2:            #3D5560;
+  --pf-action:          #006B60;
+  --pf-action-fg:       #FFFFFF;
+  --pf-action-soft:     #E3F2EF;
+  --pf-action-border:   #94CBC2;
+  --pf-urgent:          #874500;
+  --pf-urgent-fg:       #FFFFFF;
+  --pf-urgent-bg:       #FEF3E4;
+  --pf-urgent-border:   #E2A45A;
+  --pf-emergency:       #B42318;
+  --pf-emergency-fg:    #FFFFFF;
+  --pf-emergency-bg:    #FEECEB;
+  --pf-emergency-border:#E89B95;
+  --pf-line:            #D5E0DD;
+  --pf-success:         #1A6B3C;
+  --pf-success-bg:      #E6F4EC;
+  --pf-success-border:  #8CC9A4;
+  --pf-training-bg:     #FEF3C7;
+  --pf-training-border: #D97706;
+  --pf-training-fg:     #78350F;
+  color-scheme: light;
 }
 
 /* ─── Night Bay (dark theme) ─────────────────────────────────────────────── */
 [data-theme="night"] {
-  --pf-canvas:      #0F1C22;
-  --pf-surface:     #172A32;
-  --pf-ink:         #E8F1EF;
-  --pf-ink2:        #A8BFBB;
-  --pf-action:      #63C7B8;
-  --pf-action-fg:   #08201D;
-  --pf-urgent:      #F0B265;
-  --pf-emergency:   #FF9A8F;
-  --pf-line:        #2F4650;
-  --pf-success:     #5EC48A;
+  --pf-canvas:          #0F1C22;
+  --pf-surface:         #172A32;
+  --pf-surface-alt:     #1D343E;
+  --pf-ink:             #E8F1EF;
+  --pf-ink2:            #A8BFBB;
+  --pf-action:          #63C7B8;
+  --pf-action-fg:       #08201D;
+  --pf-action-soft:     #153B3B;
+  --pf-action-border:   #3B7E78;
+  --pf-urgent:          #F0B265;
+  --pf-urgent-fg:       #2B1600;
+  --pf-urgent-bg:       #342614;
+  --pf-urgent-border:   #8E642A;
+  --pf-emergency:       #FF9A8F;
+  --pf-emergency-fg:    #2D0805;
+  --pf-emergency-bg:    #3B1A18;
+  --pf-emergency-border:#9B453D;
+  --pf-line:            #2F4650;
+  --pf-success:         #5EC48A;
+  --pf-success-bg:      #133325;
+  --pf-success-border:  #2E7A50;
+  --pf-training-bg:     #36280E;
+  --pf-training-border: #D97706;
+  --pf-training-fg:     #FDE68A;
   color-scheme: dark;
 }
 
 /* ─── Ledger (dense, for lab desks) ─────────────────────────────────────── */
 [data-theme="ledger"] {
-  --pf-canvas:      #FFFFFF;
-  --pf-surface:     #FFFFFF;
-  --pf-ink:         #102A33;
-  --pf-ink2:        #3D5560;
-  --pf-action:      #1F4E8C;
-  --pf-action-fg:   #FFFFFF;
-  --pf-line:        #AFC0BC;
+  --pf-canvas:          #F7F9FB;
+  --pf-surface:         #FFFFFF;
+  --pf-surface-alt:     #EDF2F7;
+  --pf-ink:             #102A33;
+  --pf-ink2:            #3D5560;
+  --pf-action:          #1F4E8C;
+  --pf-action-fg:       #FFFFFF;
+  --pf-action-soft:     #E8F0FA;
+  --pf-action-border:   #8EB0DA;
+  --pf-line:            #AFC0BC;
+  --pf-training-bg:     #FEF3C7;
+  --pf-training-border: #B45309;
+  --pf-training-fg:     #78350F;
+  color-scheme: light;
 }
 
-/* ─── Base reset ─────────────────────────────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+/* ─── Base reset inside @layer base so Tailwind utilities always win ─────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  font-size: 16px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
 
-body {
-  background-color: var(--pf-canvas);
-  color: var(--pf-ink);
-  font-family: "Noto Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", system-ui, sans-serif;
-  line-height: 1.6;
-  min-height: 100vh;
-}
+  body {
+    margin: 0;
+    background-color: var(--pf-canvas);
+    color: var(--pf-ink);
+    font-family: "Noto Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", system-ui, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: clip;
+  }
 
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
 
-/* ─── Focus ring ─────────────────────────────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--pf-action);
-  outline-offset: 2px;
-  border-radius: 4px;
+  /* Clear visible keyboard focus indicator across all interactive controls */
+  :focus-visible {
+    outline: 2px solid var(--pf-action);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Selection */
+  ::selection {
+    background: var(--pf-action);
+    color: var(--pf-action-fg);
+  }
 }
 
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--pf-line); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--pf-ink2); }
-
-/* ─── Selection ─────────────────────────────────────────────────────────── */
-::selection { background: var(--pf-action); color: var(--pf-action-fg); }
-
-/* ─── Training mode banner ──────────────────────────────────────────────── */
-.training-mode-banner {
-  background: #FEF3C7;
-  border-bottom: 2px solid #D97706;
-  color: #92400E;
-  font-weight: 600;
-  text-align: center;
-  padding: 6px 16px;
-  font-size: 14px;
+/* ─── Ledger density adjustments (keeps readable text & touch targets) ──── */
+[data-theme="ledger"] .ledger-compact-head {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
 }
 
-/* ─── Utility classes (fallback if Tailwind doesn't process) ─────────────── */
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.flex-1 { flex: 1; }
-.items-center { align-items: center; }
-.justify-center { justify-content: center; }
-.justify-between { justify-content: space-between; }
-.gap-1 { gap: 4px; }
-.gap-2 { gap: 8px; }
-.gap-3 { gap: 12px; }
-.gap-4 { gap: 16px; }
-.gap-6 { gap: 24px; }
-.h-screen { height: 100vh; }
-.w-screen { width: 100vw; }
-.w-full { width: 100%; }
-.max-w-sm { max-width: 384px; }
-.overflow-hidden { overflow: hidden; }
-.overflow-auto { overflow: auto; }
-.p-2 { padding: 8px; }
-.p-4 { padding: 16px; }
-.p-6 { padding: 24px; }
-.p-8 { padding: 32px; }
-.px-2 { padding-left: 8px; padding-right: 8px; }
-.px-3 { padding-left: 12px; padding-right: 12px; }
-.px-4 { padding-left: 16px; padding-right: 16px; }
-.py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
-.py-1 { padding-top: 4px; padding-bottom: 4px; }
-.py-2 { padding-top: 8px; padding-bottom: 8px; }
-.pt-24 { padding-top: 96px; }
-.mb-2 { margin-bottom: 8px; }
-.mb-3 { margin-bottom: 12px; }
-.mb-4 { margin-bottom: 16px; }
-.mt-1 { margin-top: 4px; }
-.mt-4 { margin-top: 16px; }
-.mx-auto { margin-left: auto; margin-right: auto; }
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-xs { font-size: 13px; }
-.text-sm { font-size: 14px; }
-.text-base { font-size: 16px; }
-.text-lg { font-size: 18px; }
-.text-xl { font-size: 20px; }
-.text-2xl { font-size: 24px; }
-.text-3xl { font-size: 28px; }
-.font-semibold { font-weight: 600; }
-.font-medium { font-weight: 500; }
-.shrink-0 { flex-shrink: 0; }
-.rounded { border-radius: 6px; }
-.rounded-md { border-radius: 8px; }
-.rounded-lg { border-radius: 12px; }
-.rounded-full { border-radius: 9999px; }
-.border { border-width: 1px; border-style: solid; }
-.border-4 { border-width: 4px; border-style: solid; }
-.border-b { border-bottom-width: 1px; border-bottom-style: solid; }
-.border-r { border-right-width: 1px; border-right-style: solid; }
-.cursor-pointer { cursor: pointer; }
-.hidden { display: none; }
-.h-10 { height: 40px; }
-.h-12 { height: 48px; }
-.w-10 { width: 40px; }
-.w-16 { width: 64px; }
-.min-h-touch { min-height: 40px; }
-
-/* ─── Color utilities ────────────────────────────────────────────────────── */
-.bg-canvas   { background-color: var(--pf-canvas); }
-.bg-surface  { background-color: var(--pf-surface); }
-.text-ink    { color: var(--pf-ink); }
-.text-ink2   { color: var(--pf-ink2); }
-.text-action { color: var(--pf-action); }
-.text-urgent { color: var(--pf-urgent); }
-.text-emergency { color: var(--pf-emergency); }
-.border-line   { border-color: var(--pf-line); }
-.border-action { border-color: var(--pf-action); }
-.bg-action     { background-color: var(--pf-action); }
-.text-action-fg { color: var(--pf-action-fg); }
-
-/* ─── Shadow utilities ───────────────────────────────────────────────────── */
-.shadow-panel  { box-shadow: 0 4px 12px 0 rgb(0 0 0 / 0.08); }
-.shadow-card   { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.08); }
-
-/* ─── Hover states ───────────────────────────────────────────────────────── */
-.hover\:bg-canvas:hover   { background-color: var(--pf-canvas); }
-.hover\:border-action:hover { border-color: var(--pf-action); }
-.hover\:text-emergency:hover { color: var(--pf-emergency); }
-.hover\:text-ink:hover    { color: var(--pf-ink); }
-
-/* ─── Spin animation (loading spinner) ──────────────────────────────────── */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-.border-t-action {
-  border-top-color: var(--pf-action);
+[data-theme="ledger"] .ledger-compact-cell {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
 }
 
-/* ─── Focus visible utility ──────────────────────────────────────────────── */
-.focus-visible\:outline-action:focus-visible {
-  outline: 2px solid var(--pf-action);
-  outline-offset: 2px;
-}
-
-/* ─── aria-pressed styles ────────────────────────────────────────────────── */
-[aria-pressed="true"] {
+/* ─── Skip link (visible only on keyboard focus) ────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 8px;
   background-color: var(--pf-action);
   color: var(--pf-action-fg);
-  border-color: var(--pf-action);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
 }
+
+.skip-link:focus-visible {
+  top: 12px;
+}
+
+/* ─── Banners ────────────────────────────────────────────────────────────── */
+.pf-banner-training {
+  background-color: var(--pf-training-bg);
+  border-bottom: 1px solid var(--pf-training-border);
+  color: var(--pf-training-fg);
+}
+
+.pf-banner-offline {
+  background-color: var(--pf-emergency-bg);
+  border-bottom: 1px solid var(--pf-emergency-border);
+  color: var(--pf-emergency);
+}
+
+.pf-banner-stale {
+  background-color: var(--pf-urgent-bg);
+  border-bottom: 1px solid var(--pf-urgent-border);
+  color: var(--pf-urgent);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--pf-line); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--pf-ink2); }

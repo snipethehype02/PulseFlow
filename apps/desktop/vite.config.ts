@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@pulseflow/ui": path.resolve(__dirname, "../../packages/ui/src"),
+      "@pulseflow/localization": path.resolve(__dirname, "../../packages/localization/src"),
     },
     extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
   },

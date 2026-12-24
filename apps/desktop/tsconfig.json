@@ -16,9 +16,17 @@
     "noUnusedParameters": false,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@pulseflow/ui": ["../../packages/ui/src/index.ts"],
+      "@pulseflow/localization": ["../../packages/localization/src/index.ts"]
     }
   },
-  "include": ["src/**/*", "vite.config.ts", "tailwind.config.ts"],
+  "include": [
+    "src/**/*",
+    "../../packages/ui/src/**/*",
+    "../../packages/localization/src/**/*",
+    "vite.config.ts",
+    "tailwind.config.ts"
+  ],
   "exclude": ["node_modules", "dist", "src-tauri"]
 }

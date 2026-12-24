@@ -1,15 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- CSP: no inline scripts, no external resources -->
+    <!-- CSP: no inline scripts, no external resources, locally bundled fonts only -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' http://127.0.0.1:3000 ws://127.0.0.1:3000"
     />
     <title>PulseFlow</title>
-    <!-- Noto fonts bundled locally by Antigravity in WP3 -->
   </head>
   <body>
     <div id="root"></div>
