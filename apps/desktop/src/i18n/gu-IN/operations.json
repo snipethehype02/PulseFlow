@@ -1,0 +1,19 @@
+{
+  "title": "ઓપરેશન્સ",
+  "facilityOverview": "ફેસિલિટી વિહંગાવલોકન",
+  "booked": "બુક",
+  "checkedIn": "ચેક-ઇન",
+  "oldestWait": "સૌથી જૂની સામાન્ય રાહ",
+  "pendingReceipts": "બાકી લેબ રસીદ",
+  "overdueHandoffs": "વિલંબિત હેન્ડઓફ",
+  "pendingRelease": "જારી બાકી રિપોર્ટ",
+  "caseToken": "કેસ",
+  "responsibleTeam": "ટીમ",
+  "overdueBy": "{{minutes}} મિ. વિલંબ",
+  "noClinicalContent": "ક્લિનિકલ વિગતો અહીં દર્શાવવામાં આવતી નથી",
+  "auditLog": "ઑડિટ લૉગ",
+  "actor": "વ્યક્તિ",
+  "action": "ક્રિયા",
+  "outcome": "પરિણામ",
+  "timestamp": "સમય"
+}

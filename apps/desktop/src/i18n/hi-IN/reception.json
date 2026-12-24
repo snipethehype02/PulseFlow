@@ -1,0 +1,17 @@
+{
+  "title": "रिसेप्शन",
+  "checkIn": "चेक-इन करें",
+  "checkInPatient": "मरीज़ को चेक-इन करें",
+  "walkIn": "वॉक-इन",
+  "todayAppointments": "आज की मुलाकातें",
+  "searchPlaceholder": "नाम या Nexus ID से खोजें…",
+  "nexusId": "Nexus ID",
+  "issueCode": "चेक-इन कोड दें",
+  "codeExpiry": "कोड {{seconds}} सेकंड में समाप्त",
+  "codeExpired": "कोड समाप्त",
+  "confirmIdentity": "आगे बढ़ने से पहले मरीज़ की पहचान सत्यापित करें",
+  "patientCheckedIn": "मरीज़ चेक-इन",
+  "slotUnavailable": "यह स्लॉट उपलब्ध नहीं है",
+  "booking": "बुकिंग हो रही है…",
+  "bookAppointment": "मुलाकात बुक करें"
+}

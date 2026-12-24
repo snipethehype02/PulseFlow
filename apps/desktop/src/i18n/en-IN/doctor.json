@@ -1,0 +1,21 @@
+{
+  "title": "Clinic",
+  "myPatients": "My patients",
+  "encounter": "Encounter",
+  "needsAttention": "Needs attention",
+  "background": "Background & recent",
+  "unknownIncomplete": "Unknown or incomplete",
+  "noAllergyInfo": "No allergy information recorded",
+  "noKnownAllergies": "No known allergies documented",
+  "sourceLinked": "Source",
+  "openSource": "Open source record",
+  "appendNote": "Add note",
+  "signNote": "Sign note",
+  "orderInvestigation": "Order investigation",
+  "changePriority": "Change priority",
+  "priorityReason": "Reason for change",
+  "unassigned": "Not assigned to this patient",
+  "staleBrief": "Brief may be outdated — refresh to continue",
+  "waitingForLab": "Waiting for lab",
+  "reviewInbox": "Review inbox"
+}

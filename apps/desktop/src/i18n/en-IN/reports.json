@@ -1,0 +1,21 @@
+{
+  "title": "Reports",
+  "reportReleased": "Report released",
+  "draft": "Draft — not yet released",
+  "verified": "Verified",
+  "released": "Released",
+  "downloadPdf": "Download PDF",
+  "viewReport": "View report",
+  "requestReview": "Request clinician review",
+  "reviewRequested": "Review requested",
+  "clinicianReply": "Clinician reply",
+  "signReply": "Sign reply",
+  "notSupplied": "Not supplied",
+  "noReference": "Reference range not supplied",
+  "emergencyDisclaimer": "This is not monitored for emergencies. For emergencies, follow the facility emergency procedure.",
+  "resultValue": "Result",
+  "unit": "Unit",
+  "referenceRange": "Reference range",
+  "flag": "Flag",
+  "analyte": "Test"
+}

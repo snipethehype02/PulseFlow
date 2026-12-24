@@ -1,0 +1,19 @@
+{
+  "title": "ऑपरेशन्स",
+  "facilityOverview": "सुविधा अवलोकन",
+  "booked": "बुक",
+  "checkedIn": "चेक-इन",
+  "oldestWait": "सबसे पुरानी सामान्य प्रतीक्षा",
+  "pendingReceipts": "बकाया लैब रसीदें",
+  "overdueHandoffs": "विलंबित हैंडऑफ",
+  "pendingRelease": "जारी होने वाली रिपोर्ट",
+  "caseToken": "केस",
+  "responsibleTeam": "टीम",
+  "overdueBy": "{{minutes}} मिनट विलंबित",
+  "noClinicalContent": "नैदानिक विवरण यहाँ नहीं दिखाए जाते",
+  "auditLog": "ऑडिट लॉग",
+  "actor": "व्यक्ति",
+  "action": "क्रिया",
+  "outcome": "परिणाम",
+  "timestamp": "समय"
+}

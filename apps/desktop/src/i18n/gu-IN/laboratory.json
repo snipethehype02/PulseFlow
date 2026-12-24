@@ -1,0 +1,18 @@
+{
+  "title": "પ્રયોગશાળા",
+  "activeBench": "સક્રિય સૅમ્પલ",
+  "readyQueue": "તૈયાર કતાર",
+  "claimNext": "આગળનો લો",
+  "acknowledge": "સ્વીકારો",
+  "startSample": "સૅમ્પલ શરૂ",
+  "markProcessed": "પ્રક્રિયા પૂર્ણ",
+  "verifySample": "ચકાસો",
+  "releaseReport": "રિપોર્ટ જારી કરો",
+  "sampleMatch": "સૅમ્પલ મૅચ",
+  "confirmCollection": "સંગ્રહ પુષ્ટિ",
+  "barcodeHint": "બારકોડ સ્કૅન કરો અથવા સૅમ્પલ ID દાખલ કરો",
+  "runningNotInterrupted": "ચાલુ સૅમ્પલ બંધ નહિ થાય",
+  "newEmergencyAlert": "નવો ઇમરજન્સી ઓર્ડર — ચાલુ સૅમ્પલ ચાલુ રહેશે",
+  "noBench": "કોઈ સક્રિય સૅમ્પલ નથી",
+  "handoffTrack": "હેન્ડઓફ ટ્રેક"
+}

@@ -1,0 +1,21 @@
+{
+  "title": "रिपोर्ट",
+  "reportReleased": "रिपोर्ट जारी हुई",
+  "draft": "ड्राफ्ट — अभी जारी नहीं",
+  "verified": "सत्यापित",
+  "released": "जारी",
+  "downloadPdf": "PDF डाउनलोड",
+  "viewReport": "रिपोर्ट देखें",
+  "requestReview": "डॉक्टर समीक्षा अनुरोध",
+  "reviewRequested": "समीक्षा अनुरोध",
+  "clinicianReply": "डॉक्टर का जवाब",
+  "signReply": "जवाब पर हस्ताक्षर",
+  "notSupplied": "प्रदान नहीं किया गया",
+  "noReference": "संदर्भ सीमा प्रदान नहीं की गई",
+  "emergencyDisclaimer": "आपातकाल के लिए सुविधा की आपातकालीन प्रक्रिया का पालन करें।",
+  "resultValue": "परिणाम",
+  "unit": "इकाई",
+  "referenceRange": "संदर्भ सीमा",
+  "flag": "फ्लैग",
+  "analyte": "परीक्षण"
+}

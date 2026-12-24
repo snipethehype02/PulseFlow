@@ -1,0 +1,18 @@
+{
+  "title": "प्रयोगशाला",
+  "activeBench": "सक्रिय सैंपल",
+  "readyQueue": "तैयार कतार",
+  "claimNext": "अगला लें",
+  "acknowledge": "स्वीकार करें",
+  "startSample": "सैंपल शुरू करें",
+  "markProcessed": "प्रक्रिया पूरी करें",
+  "verifySample": "सत्यापित करें",
+  "releaseReport": "रिपोर्ट जारी करें",
+  "sampleMatch": "सैंपल मिलान",
+  "confirmCollection": "संग्रह पुष्टि",
+  "barcodeHint": "बारकोड स्कैन करें या सैंपल ID दर्ज करें",
+  "runningNotInterrupted": "चल रहा सैंपल बंद नहीं होगा",
+  "newEmergencyAlert": "नया आपातकालीन ऑर्डर — चल रहा सैंपल जारी रहेगा",
+  "noBench": "कोई सक्रिय सैंपल नहीं",
+  "handoffTrack": "हैंडऑफ ट्रैक"
+}

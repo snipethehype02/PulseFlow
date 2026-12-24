@@ -1,0 +1,21 @@
+{
+  "title": "क्लिनिक",
+  "myPatients": "मेरे मरीज़",
+  "encounter": "एनकाउंटर",
+  "needsAttention": "ध्यान चाहिए",
+  "background": "पृष्ठभूमि और हालिया",
+  "unknownIncomplete": "अज्ञात या अधूरा",
+  "noAllergyInfo": "कोई एलर्जी जानकारी दर्ज नहीं",
+  "noKnownAllergies": "कोई ज्ञात एलर्जी दर्ज नहीं",
+  "sourceLinked": "स्रोत",
+  "openSource": "स्रोत रिकॉर्ड खोलें",
+  "appendNote": "नोट जोड़ें",
+  "signNote": "नोट पर हस्ताक्षर",
+  "orderInvestigation": "जाँच ऑर्डर",
+  "changePriority": "प्राथमिकता बदलें",
+  "priorityReason": "बदलाव का कारण",
+  "unassigned": "इस मरीज़ को सौंपा नहीं गया",
+  "staleBrief": "ब्रीफ पुरानी हो सकती है — जारी रखने के लिए रिफ्रेश करें",
+  "waitingForLab": "लैब का इंतज़ार है",
+  "reviewInbox": "समीक्षा इनबॉक्स"
+}

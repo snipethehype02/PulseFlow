@@ -1,0 +1,17 @@
+{
+  "title": "Reception",
+  "checkIn": "Check in",
+  "checkInPatient": "Check in patient",
+  "walkIn": "Walk-in",
+  "todayAppointments": "Today's appointments",
+  "searchPlaceholder": "Search by name or Nexus ID…",
+  "nexusId": "Nexus ID",
+  "issueCode": "Issue check-in code",
+  "codeExpiry": "Code expires in {{seconds}} seconds",
+  "codeExpired": "Code expired",
+  "confirmIdentity": "Confirm patient identity before proceeding",
+  "patientCheckedIn": "Patient checked in",
+  "slotUnavailable": "This slot is no longer available",
+  "booking": "Booking…",
+  "bookAppointment": "Book appointment"
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Laboratory",
+  "activeBench": "Active sample",
+  "readyQueue": "Ready queue",
+  "claimNext": "Claim next",
+  "acknowledge": "Acknowledge",
+  "startSample": "Start sample",
+  "markProcessed": "Mark processed",
+  "verifySample": "Verify",
+  "releaseReport": "Release report",
+  "sampleMatch": "Sample match",
+  "confirmCollection": "Confirm collection",
+  "barcodeHint": "Scan barcode or enter sample ID",
+  "runningNotInterrupted": "Running sample will not be interrupted",
+  "newEmergencyAlert": "New emergency order — current sample continues",
+  "noBench": "No active sample",
+  "handoffTrack": "Handoff track"
+}

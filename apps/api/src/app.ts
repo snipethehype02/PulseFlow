@@ -1,0 +1,110 @@
+import Fastify from "fastify";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
+
+import { authPlugin } from "./plugins/auth.js";
+import { dbPlugin } from "./plugins/db.js";
+import { errorHandler } from "./plugins/errorHandler.js";
+
+import { authRoutes } from "./modules/auth/routes.js";
+import { patientRoutes } from "./modules/patients/routes.js";
+import { appointmentRoutes } from "./modules/appointments/routes.js";
+import { queueRoutes } from "./modules/queue/routes.js";
+import { reportRoutes } from "./modules/reports/routes.js";
+import { operationsRoutes } from "./modules/operations/routes.js";
+
+export async function buildApp() {
+  const app = Fastify({
+    logger: {
+      level: process.env["LOG_LEVEL"] ?? "info",
+      // Redact sensitive fields from logs — no PHI, no tokens
+      redact: {
+        paths: [
+          "req.headers.authorization",
+          "req.headers.cookie",
+          "*.password",
+          "*.token",
+          "*.accessToken",
+          "*.refreshToken",
+          "*.patientName",
+          "*.dateOfBirth",
+        ],
+        censor: "[REDACTED]",
+      },
+      ...(process.env["NODE_ENV"] === "development"
+        ? { transport: { target: "pino-pretty" } }
+        : {}),
+    },
+    trustProxy: true,
+    requestIdHeader: "x-correlation-id",
+    requestIdLogLabel: "correlationId",
+  });
+
+  // ─── Security ───────────────────────────────────────────────────────────────
+  await app.register(helmet, {
+    contentSecurityPolicy: false, // handled by Tauri CSP on the desktop side
+  });
+
+  await app.register(cors, {
+    origin: process.env["CORS_ORIGIN"] ?? "http://localhost:1420",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  });
+
+  await app.register(rateLimit, {
+    max: 300,
+    timeWindow: "1 minute",
+  });
+
+  // ─── API docs (dev only) ───────────────────────────────────────────────────
+  if (process.env["NODE_ENV"] !== "production") {
+    await app.register(swagger, {
+      openapi: {
+        openapi: "3.1.0",
+        info: {
+          title: "PulseFlow API",
+          description: "Hospital workflow API — synthetic data only until production approval",
+          version: "0.1.0",
+        },
+        tags: [
+          { name: "auth", description: "Authentication and session" },
+          { name: "patients", description: "Patient identity and Nexus ID" },
+          { name: "appointments", description: "Appointments and check-in" },
+          { name: "queue", description: "Lab queue and PulseQueue" },
+          { name: "reports", description: "PulseVault reports and reviews" },
+          { name: "operations", description: "PulseOps facility view" },
+        ],
+      },
+    });
+
+    await app.register(swaggerUi, {
+      routePrefix: "/docs",
+      uiConfig: { docExpansion: "list" },
+    });
+  }
+
+  // ─── Plugins ────────────────────────────────────────────────────────────────
+  await app.register(dbPlugin);
+  await app.register(authPlugin);
+  await app.register(errorHandler);
+
+  // ─── Routes ─────────────────────────────────────────────────────────────────
+  await app.register(authRoutes, { prefix: "/auth" });
+  await app.register(patientRoutes, { prefix: "/patients" });
+  await app.register(appointmentRoutes, { prefix: "/appointments" });
+  await app.register(queueRoutes, { prefix: "/queue" });
+  await app.register(reportRoutes, { prefix: "/reports" });
+  await app.register(operationsRoutes, { prefix: "/operations" });
+
+  // ─── Health check ───────────────────────────────────────────────────────────
+  app.get("/health", { schema: { hide: true } }, async () => ({
+    status: "ok",
+    version: "0.1.0",
+    timestamp: new Date().toISOString(),
+  }));
+
+  return app;
+}

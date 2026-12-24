@@ -1,0 +1,21 @@
+{
+  "title": "રિપોર્ટ",
+  "reportReleased": "રિપોર્ટ જારી થયો",
+  "draft": "ડ્રાફ્ટ — હજી જારી નથી",
+  "verified": "ચકાસાયું",
+  "released": "જારી",
+  "downloadPdf": "PDF ડાઉનલોડ",
+  "viewReport": "રિપોર્ટ જુઓ",
+  "requestReview": "ડૉક્ટર સમીક્ષા વિનંતી",
+  "reviewRequested": "સમીક્ષા વિનંતી",
+  "clinicianReply": "ડૉક્ટરનો જવાબ",
+  "signReply": "જવાબ સહી",
+  "notSupplied": "આપવામાં આવ્યું નથી",
+  "noReference": "સંદર્ભ શ્રેણી આપવામાં આવી નથી",
+  "emergencyDisclaimer": "ઇમરજન્સી માટે ફેસિલિટી ઇમરજન્સી પ્રક્રિયાને અનુસરો.",
+  "resultValue": "પરિણામ",
+  "unit": "એકમ",
+  "referenceRange": "સંદર્ભ શ્રેણી",
+  "flag": "ફ્લૅગ",
+  "analyte": "પરીક્ષણ"
+}

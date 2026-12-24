@@ -1,0 +1,53 @@
+version: "3.9"
+
+# PulseFlow local development stack
+# Usage: docker compose -f infra/containers/docker-compose.dev.yml up -d
+# WARNING: Development only. Not a production deployment plan.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pulseflow_db
+    environment:
+      POSTGRES_DB: pulseflow_dev
+      POSTGRES_USER: pulseflow_dev
+      POSTGRES_PASSWORD: dev_password_change_me
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../../database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pulseflow_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: pulseflow_auth
+    command: start-dev --import-realm
+    environment:
+      KC_DB: dev-mem
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak-realm-dev.json:/opt/keycloak/data/import/realm.json:ro
+
+  # SeaweedFS for object storage (replaces MinIO per build plan)
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.73
+    container_name: pulseflow_storage
+    command: server -s3 -s3.port=8333
+    ports:
+      - "9333:9333"  # master
+      - "8080:8080"  # volume
+      - "8333:8333"  # S3 API
+    volumes:
+      - seaweedfs_data:/data
+
+volumes:
+  postgres_data:
+  seaweedfs_data:

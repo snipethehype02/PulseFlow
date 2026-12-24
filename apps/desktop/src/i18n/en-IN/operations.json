@@ -1,0 +1,19 @@
+{
+  "title": "Operations",
+  "facilityOverview": "Facility overview",
+  "booked": "Booked",
+  "checkedIn": "Checked in",
+  "oldestWait": "Oldest routine wait",
+  "pendingReceipts": "Pending lab receipts",
+  "overdueHandoffs": "Overdue handoffs",
+  "pendingRelease": "Reports pending release",
+  "caseToken": "Case",
+  "responsibleTeam": "Team",
+  "overdueBy": "Overdue by {{minutes}} min",
+  "noClinicalContent": "Clinical details are not shown here",
+  "auditLog": "Audit log",
+  "actor": "Actor",
+  "action": "Action",
+  "outcome": "Outcome",
+  "timestamp": "Time"
+}

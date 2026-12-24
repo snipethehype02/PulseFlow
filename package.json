@@ -1,0 +1,31 @@
+{
+  "name": "pulseflow",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PulseFlow — Windows desktop hospital workflow application",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:desktop": "npm run dev --workspace=apps/desktop",
+    "dev:worker": "npm run dev --workspace=apps/worker",
+    "build:api": "npm run build --workspace=apps/api",
+    "build:desktop": "npm run build --workspace=apps/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\" --ignore-path .gitignore",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run migrate --workspace=database",
+    "db:seed": "npm run seed --workspace=database"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
