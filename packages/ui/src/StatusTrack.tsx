@@ -119,6 +119,7 @@ export function StatusTrack({
                   isCurrent && "font-semibold"
                 )}
                 style={{
+                  backgroundImage: isCurrent ? "var(--pf-gradient, none)" : undefined,
                   backgroundColor: isFinalSuccess
                     ? "var(--pf-success-bg)"
                     : isCompleted
@@ -184,6 +185,10 @@ export function StatusTrack({
                   aria-hidden="true"
                   className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold"
                   style={{
+                    backgroundImage:
+                      !isFinalSuccess && (isCompleted || isCurrent)
+                        ? "var(--pf-gradient, none)"
+                        : undefined,
                     backgroundColor: isFinalSuccess
                       ? "var(--pf-success)"
                       : isCompleted || isCurrent
@@ -208,6 +213,10 @@ export function StatusTrack({
                     aria-hidden="true"
                     className="h-1 flex-1 rounded-full min-w-[12px]"
                     style={{
+                      backgroundImage:
+                        !isFinalSuccess && isCompleted
+                          ? "var(--pf-gradient, none)"
+                          : undefined,
                       backgroundColor: isFinalSuccess
                         ? "var(--pf-success)"
                         : isCompleted

@@ -78,11 +78,16 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className
         )}
         style={
-          variant === "danger"
-            ? { color: "var(--pf-emergency-fg, #FFFFFF)" }
-            : variant === "urgent"
-              ? { color: "var(--pf-urgent-fg, #FFFFFF)" }
-              : undefined
+          variant === "primary"
+            ? {
+                backgroundImage: "var(--pf-gradient, none)",
+                color: "var(--pf-action-fg)",
+              }
+            : variant === "danger"
+              ? { color: "var(--pf-emergency-fg, #FFFFFF)" }
+              : variant === "urgent"
+                ? { color: "var(--pf-urgent-fg, #FFFFFF)" }
+                : undefined
         }
         {...props}
       >

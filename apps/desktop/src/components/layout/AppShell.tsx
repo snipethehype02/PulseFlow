@@ -14,7 +14,6 @@ import {
   HelpCircle,
   Layers,
   LogOut,
-  Palette,
   RefreshCw,
   Search,
   Stethoscope,
@@ -63,6 +62,7 @@ import {
   type ConnectionMode,
 } from "../../lib/connectionStore";
 import { PulseFlowMark } from "../brand/PulseFlowMark";
+import { ThemeSwitcher } from "../ui/ThemeSwitcher";
 import { ComponentShowcase } from "./ComponentShowcase";
 import type { AppTheme } from "../../app/App";
 
@@ -242,7 +242,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
     : undefined;
 
   return (
-    <div className="flex flex-1 min-h-0 w-full flex-col bg-canvas text-ink overflow-x-clip">
+    <div className="flex flex-1 min-h-0 w-full flex-col pf-canvas-ambient text-ink overflow-x-clip">
       {/* Skip link for keyboard navigation */}
       <a href="#main-content" className="skip-link">
         {t("skipToContent")}
@@ -309,27 +309,8 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             </select>
           </label>
 
-          {/* Theme switcher */}
-          <label className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 min-h-[40px] text-sm text-ink hover:border-action focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
-            <Palette className="h-4 w-4 shrink-0 text-ink2" aria-hidden="true" />
-            <span className="sr-only">{t("selectTheme")}</span>
-            <select
-              value={theme}
-              onChange={(e) => onThemeChange(e.target.value as AppTheme)}
-              aria-label={t("selectTheme")}
-              className="bg-transparent text-sm font-medium text-ink focus:outline-none cursor-pointer"
-            >
-              <option value="default" className="bg-surface text-ink">
-                {t("themeHandoff")}
-              </option>
-              <option value="ledger" className="bg-surface text-ink">
-                {t("themeLedger")}
-              </option>
-              <option value="night" className="bg-surface text-ink">
-                {t("themeNight")}
-              </option>
-            </select>
-          </label>
+          {/* Theme switcher with dynamic color swatches */}
+          <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
 
           {/* Live status pill */}
           <Badge

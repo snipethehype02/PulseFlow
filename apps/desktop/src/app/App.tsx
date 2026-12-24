@@ -7,7 +7,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { SignInPage } from "../features/auth/SignInPage";
 import { LoadingScreen } from "../components/ui/LoadingScreen";
 
-export type AppTheme = "default" | "ledger" | "night";
+export type AppTheme = "default" | "ledger" | "night" | "sunset" | "ocean";
 
 export default function App() {
   const { t, i18n } = useTranslation();
@@ -47,7 +47,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-canvas text-ink">
+    <div className="flex min-h-screen w-full flex-col pf-canvas-ambient text-ink">
       {isTrainingMode && (
         <div
           className="pf-banner-training flex items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-semibold leading-snug"

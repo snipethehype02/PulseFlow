@@ -17,6 +17,7 @@ const config: Config = {
         ink: "var(--pf-ink)",
         ink2: "var(--pf-ink2)",
         action: "var(--pf-action)",
+        accent: "var(--pf-accent)",
         "action-fg": "var(--pf-action-fg)",
         "action-soft": "var(--pf-action-soft)",
         "action-border": "var(--pf-action-border)",

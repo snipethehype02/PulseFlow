@@ -9,7 +9,6 @@ import {
   Globe,
   Languages,
   Lock,
-  Palette,
   ShieldCheck,
   Stethoscope,
   Workflow,
@@ -35,6 +34,7 @@ import {
   type StaffMember,
 } from "../../lib/sessionStore";
 import { PulseFlowMark } from "../../components/brand/PulseFlowMark";
+import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 import type { AppTheme } from "../../app/App";
 
 interface SignInPageProps {
@@ -94,7 +94,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
   };
 
   return (
-    <div className="flex flex-1 flex-col bg-canvas text-ink">
+    <div className="flex flex-1 flex-col pf-canvas-ambient text-ink">
       {/* Top utility strip: language & theme */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 py-2.5">
         <div className="flex items-center gap-2.5">
@@ -137,27 +137,8 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
             })}
           </div>
 
-          {/* Theme selector */}
-          <label className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 min-h-[40px] text-sm text-ink hover:border-action focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
-            <Palette className="h-4 w-4 shrink-0 text-ink2" aria-hidden="true" />
-            <span className="sr-only">{t("selectTheme")}</span>
-            <select
-              value={theme}
-              onChange={(e) => onThemeChange(e.target.value as AppTheme)}
-              aria-label={t("selectTheme")}
-              className="bg-transparent text-sm font-medium text-ink focus:outline-none cursor-pointer"
-            >
-              <option value="default" className="bg-surface text-ink">
-                {t("themeHandoff")}
-              </option>
-              <option value="ledger" className="bg-surface text-ink">
-                {t("themeLedger")}
-              </option>
-              <option value="night" className="bg-surface text-ink">
-                {t("themeNight")}
-              </option>
-            </select>
-          </label>
+          {/* Theme switcher with dynamic color swatches */}
+          <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
         </div>
       </header>
 
@@ -165,7 +146,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
       <main className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="grid w-full max-w-5xl grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Brand & workflow overview panel */}
-          <section className="lg:col-span-6 flex flex-col justify-between gap-6 rounded-xl border border-line bg-surface p-6 sm:p-8 shadow-card">
+          <section className="lg:col-span-6 flex flex-col justify-between gap-6 rounded-xl border border-line bg-surface p-6 sm:p-8 shadow-card pf-accent-top">
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
                 <PulseFlowMark size={44} />
@@ -260,7 +241,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
           </section>
 
           {/* Sign-In action panel */}
-          <Card variant="elevated" padding="lg" className="lg:col-span-6 flex flex-col justify-between gap-5">
+          <Card variant="elevated" padding="lg" className="lg:col-span-6 flex flex-col justify-between gap-5 pf-accent-top">
             {/* Production SSO form */}
             <form onSubmit={handleSsoSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">

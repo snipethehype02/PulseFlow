@@ -74,6 +74,9 @@ test("index.html and globals.css keep strict local CSP, focus rings, and reduced
   assert.match(globalsCss, /prefers-reduced-motion:\s*reduce/);
   assert.match(globalsCss, /\[data-theme="night"\]/);
   assert.match(globalsCss, /\[data-theme="ledger"\]/);
+  assert.match(globalsCss, /\[data-theme="sunset"\]/);
+  assert.match(globalsCss, /\[data-theme="ocean"\]/);
+  assert.doesNotMatch(globalsCss, /#006B60/i, "Old greenish default color should be replaced");
 });
 
 test("@pulseflow/ui exports all required WP3 components", () => {

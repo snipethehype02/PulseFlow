@@ -471,6 +471,25 @@ async function main() {
     }
     await takeScreenshot(cdp, "components-hi-night-150pct.png");
 
+    // Switch to Sunset Coral & Prism Azure screenshots (English)
+    await cdp.eval(`(() => {
+      const selects = document.querySelectorAll('select');
+      selects[1].value = 'en-IN';
+      selects[1].dispatchEvent(new Event('change', { bubbles: true }));
+      selects[2].value = 'sunset';
+      selects[2].dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await sleep(350);
+    await takeScreenshot(cdp, "components-en-sunset.png");
+
+    await cdp.eval(`(() => {
+      const selects = document.querySelectorAll('select');
+      selects[2].value = 'ocean';
+      selects[2].dispatchEvent(new Event('change', { bubbles: true }));
+    })()`);
+    await sleep(350);
+    await takeScreenshot(cdp, "components-en-ocean.png");
+
     // 6. Test Dialog open + Escape close
     await cdp.send("Emulation.setDeviceMetricsOverride", {
       width: 1280,
@@ -479,7 +498,7 @@ async function main() {
       mobile: false,
     });
     await cdp.eval(`(() => {
-      const btn = [...document.querySelectorAll('button')].find(b => b.innerText.includes('डायलॉग खोलें'));
+      const btn = [...document.querySelectorAll('button')].find(b => b.innerText.includes('Open sample dialog'));
       if (btn) btn.click();
     })()`);
     await sleep(250);
