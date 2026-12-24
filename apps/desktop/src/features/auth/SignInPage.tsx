@@ -96,7 +96,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
   return (
     <div className="flex flex-1 flex-col pf-canvas-ambient text-ink">
       {/* Top utility strip: language & theme */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 sm:px-6 py-2.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b pf-glass-chrome px-4 sm:px-6 py-2.5">
         <div className="flex items-center gap-2.5">
           <PulseFlowMark size={30} />
           <div className="flex flex-wrap items-baseline gap-x-2">
@@ -146,7 +146,8 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
       <main className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-10">
         <div className="grid w-full max-w-5xl grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Brand & workflow overview panel */}
-          <section className="lg:col-span-6 flex flex-col justify-between gap-6 rounded-xl border border-line bg-surface p-6 sm:p-8 shadow-card pf-accent-top">
+          <section className="lg:col-span-6 pf-bento-card pf-bento-frame p-3.5 sm:p-4 flex flex-col">
+            <div className="pf-glass-inner rounded-[22px] p-5 sm:p-7 flex flex-1 flex-col justify-between gap-6">
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">
                 <PulseFlowMark size={44} />
@@ -220,7 +221,7 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
 
             {/* Subtle Handoff Track preview */}
             <div
-              className="flex flex-col gap-2.5 rounded-lg border border-line p-4"
+              className="flex flex-col gap-2.5 rounded-2xl border border-line p-4"
               style={{ backgroundColor: "var(--pf-surface-alt)" }}
             >
               <span className="text-xs font-semibold text-ink2">
@@ -238,10 +239,11 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
                 variant="compact"
               />
             </div>
+            </div>
           </section>
 
           {/* Sign-In action panel */}
-          <Card variant="elevated" padding="lg" className="lg:col-span-6 flex flex-col justify-between gap-5 pf-accent-top">
+          <Card variant="elevated" padding="lg" className="lg:col-span-6 flex flex-col justify-between gap-5 rounded-[26px] pf-accent-top">
             {/* Production SSO form */}
             <form onSubmit={handleSsoSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">

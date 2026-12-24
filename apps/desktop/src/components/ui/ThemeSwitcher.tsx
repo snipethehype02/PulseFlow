@@ -10,7 +10,7 @@ export const THEME_OPTIONS: readonly {
   {
     id: "default",
     labelKey: "themeHandoff",
-    swatch: "linear-gradient(135deg, #4F46E5 0%, #9333EA 100%)",
+    swatch: "linear-gradient(135deg, #2D32E6 0%, #9698FF 100%)",
   },
   {
     id: "ledger",

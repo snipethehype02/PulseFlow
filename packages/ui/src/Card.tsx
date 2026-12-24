@@ -10,10 +10,10 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const cardVariants: Record<CardVariant, string> = {
-  default: "bg-surface border border-line shadow-card",
-  elevated: "bg-surface border border-line shadow-panel",
-  subtle: "border border-line",
-  bordered: "bg-surface border-2 border-line",
+  default: "pf-glass-card",
+  elevated: "pf-glass-card shadow-panel",
+  subtle: "border border-line backdrop-blur-md",
+  bordered: "pf-glass-card border-2",
 };
 
 const cardPadding: Record<CardPadding, string> = {
@@ -27,7 +27,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = "default", padding = "md", style, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("rounded-lg text-ink min-w-0", cardVariants[variant], cardPadding[padding], className)}
+      className={cn("rounded-2xl text-ink min-w-0", cardVariants[variant], cardPadding[padding], className)}
       style={
         variant === "subtle"
           ? { backgroundColor: "var(--pf-surface-alt)", ...style }

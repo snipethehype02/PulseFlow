@@ -13,6 +13,9 @@ export type {
   WorkflowStatus,
 } from "./Badge";
 
+export { BentoCard } from "./BentoCard";
+export type { BentoCardProps } from "./BentoCard";
+
 export {
   Card,
   CardContent,

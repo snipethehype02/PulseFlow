@@ -4,176 +4,236 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Theme 1: Aurora Track (default light — Indigo & Electric Violet) ──── */
+/* ─── Theme 1: Aurora Track (default — luminous ultramarine & periwinkle) ── */
 :root {
-  --pf-canvas:          #F4F5FB;
-  --pf-canvas-glow-1:   rgb(99 102 241 / 0.14);
-  --pf-canvas-glow-2:   rgb(168 85 247 / 0.11);
-  --pf-surface:         #FFFFFF;
-  --pf-surface-alt:     #EFF1FA;
-  --pf-ink:             #14192D;
-  --pf-ink2:            #4B5472;
-  --pf-action:          #4F46E5;
-  --pf-accent:          #9333EA;
-  --pf-gradient:        linear-gradient(135deg, #4F46E5 0%, #9333EA 100%);
+  --pf-canvas:          #EEF0FD;
+  --pf-canvas-base:     #E7EAFC;
+  --pf-mesh-1:          rgb(66 72 245 / 0.28);
+  --pf-mesh-2:          rgb(147 130 255 / 0.28);
+  --pf-mesh-3:          rgb(244 114 182 / 0.16);
+  --pf-mesh-4:          rgb(56 189 248 / 0.18);
+  --pf-surface:         rgb(255 255 255 / 0.80);
+  --pf-surface-solid:   #FFFFFF;
+  --pf-surface-alt:     rgb(239 241 254 / 0.78);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(64 70 245 / 0.86) 0%, rgb(138 142 252 / 0.62) 55%, rgb(196 202 255 / 0.72) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #272CE2 0%, #5258F0 52%, #979BFF 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.76);
+  --pf-glass-shadow:    0 14px 40px -12px rgb(43 44 190 / 0.16), 0 2px 8px -2px rgb(43 44 190 / 0.08);
+  --pf-ink:             #12152E;
+  --pf-ink2:            #4F5678;
+  --pf-action:          #3538E6;
+  --pf-accent:          #7C6BF5;
+  --pf-halo-rose:       rgb(244 63 118 / 0.28);
+  --pf-halo-amber:      rgb(245 158 11 / 0.30);
+  --pf-halo-indigo:     rgb(79 70 229 / 0.26);
+  --pf-gradient:        linear-gradient(135deg, #2D32E6 0%, #6D6AF7 60%, #9698FF 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     #ECEBFF;
-  --pf-action-border:   #B6B2FA;
-  --pf-urgent:          #9A3412;
+  --pf-action-soft:     rgb(235 237 255 / 0.92);
+  --pf-action-border:   rgb(152 158 250 / 0.75);
+  --pf-urgent:          #B45309;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       #FFF1E6;
-  --pf-urgent-border:   #FDBA74;
-  --pf-emergency:       #C81E45;
+  --pf-urgent-bg:       rgb(255 244 230 / 0.92);
+  --pf-urgent-border:   rgb(251 191 124 / 0.85);
+  --pf-emergency:       #D12257;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    #FFF0F3;
-  --pf-emergency-border:#FDA4AF;
-  --pf-line:            #DCE1F0;
-  --pf-success:         #0F766E;
-  --pf-success-bg:      #ECFEFF;
-  --pf-success-border:  #67E8F9;
-  --pf-training-bg:     #FEF3C7;
+  --pf-emergency-bg:    rgb(255 238 244 / 0.92);
+  --pf-emergency-border:rgb(253 164 185 / 0.85);
+  --pf-line:            rgb(209 214 242 / 0.85);
+  --pf-success:         #0D7A6E;
+  --pf-success-bg:      rgb(230 252 248 / 0.92);
+  --pf-success-border:  rgb(94 234 212 / 0.75);
+  --pf-training-bg:     rgb(254 243 199 / 0.92);
   --pf-training-border: #D97706;
   --pf-training-fg:     #78350F;
-  --pf-swatch-a:        #4F46E5;
-  --pf-swatch-b:        #9333EA;
+  --pf-spot:            rgb(255 255 255 / 0.55);
+  --pf-swatch-a:        #2D32E6;
+  --pf-swatch-b:        #9698FF;
   color-scheme: light;
 }
 
-/* ─── Theme 2: Ledger Cobalt (crisp editorial ivory & electric sapphire) ── */
+/* ─── Theme 2: Ledger Cobalt (warm ivory glass & sapphire-amber blend) ──── */
 [data-theme="ledger"] {
-  --pf-canvas:          #F9F7F4;
-  --pf-canvas-glow-1:   rgb(37 99 235 / 0.10);
-  --pf-canvas-glow-2:   rgb(245 158 11 / 0.08);
-  --pf-surface:         #FFFFFF;
-  --pf-surface-alt:     #F1EFEA;
+  --pf-canvas:          #F4F2EE;
+  --pf-canvas-base:     #ECEAE4;
+  --pf-mesh-1:          rgb(29 78 216 / 0.19);
+  --pf-mesh-2:          rgb(14 165 233 / 0.18);
+  --pf-mesh-3:          rgb(245 158 11 / 0.16);
+  --pf-mesh-4:          rgb(168 162 158 / 0.18);
+  --pf-surface:         rgb(255 255 255 / 0.84);
+  --pf-surface-solid:   #FFFFFF;
+  --pf-surface-alt:     rgb(245 243 238 / 0.84);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(29 78 216 / 0.78) 0%, rgb(96 165 250 / 0.55) 60%, rgb(253 230 138 / 0.55) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #1E3A8A 0%, #2563EB 55%, #60A5FA 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.82);
+  --pf-glass-shadow:    0 12px 36px -12px rgb(30 58 138 / 0.14), 0 2px 6px -2px rgb(30 58 138 / 0.06);
   --pf-ink:             #19181B;
   --pf-ink2:            #53505C;
   --pf-action:          #1D4ED8;
   --pf-accent:          #0284C7;
+  --pf-halo-rose:       rgb(225 29 72 / 0.24);
+  --pf-halo-amber:      rgb(245 158 11 / 0.28);
+  --pf-halo-indigo:     rgb(37 99 235 / 0.24);
   --pf-gradient:        linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     #EAF2FF;
-  --pf-action-border:   #93C5FD;
+  --pf-action-soft:     rgb(234 242 255 / 0.92);
+  --pf-action-border:   rgb(147 197 253 / 0.85);
   --pf-urgent:          #9A3412;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       #FFF3E8;
+  --pf-urgent-bg:       rgb(255 243 232 / 0.92);
   --pf-urgent-border:   #FDBA74;
   --pf-emergency:       #BE123C;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    #FFF1F2;
+  --pf-emergency-bg:    rgb(255 241 242 / 0.92);
   --pf-emergency-border:#FDA4AF;
-  --pf-line:            #DFDCD4;
+  --pf-line:            rgb(219 215 206 / 0.85);
   --pf-success:         #0369A1;
-  --pf-success-bg:      #E0F2FE;
+  --pf-success-bg:      rgb(224 242 254 / 0.92);
   --pf-success-border:  #7DD3FC;
-  --pf-training-bg:     #FEF3C7;
+  --pf-training-bg:     rgb(254 243 199 / 0.92);
   --pf-training-border: #B45309;
   --pf-training-fg:     #78350F;
+  --pf-spot:            rgb(255 255 255 / 0.62);
   --pf-swatch-a:        #1D4ED8;
   --pf-swatch-b:        #F59E0B;
   color-scheme: light;
 }
 
-/* ─── Theme 3: Night Bay (midnight obsidian & luminous iris-fuchsia) ────── */
+/* ─── Theme 3: Night Bay (obsidian glass & luminous iris-fuchsia mesh) ──── */
 [data-theme="night"] {
-  --pf-canvas:          #0B1020;
-  --pf-canvas-glow-1:   rgb(99 102 241 / 0.22);
-  --pf-canvas-glow-2:   rgb(217 70 239 / 0.16);
-  --pf-surface:         #121933;
-  --pf-surface-alt:     #1A2347;
+  --pf-canvas:          #0A0E1F;
+  --pf-canvas-base:     #070A16;
+  --pf-mesh-1:          rgb(99 102 241 / 0.34);
+  --pf-mesh-2:          rgb(217 70 239 / 0.24);
+  --pf-mesh-3:          rgb(56 189 248 / 0.20);
+  --pf-mesh-4:          rgb(244 114 182 / 0.16);
+  --pf-surface:         rgb(18 25 51 / 0.72);
+  --pf-surface-solid:   #121933;
+  --pf-surface-alt:     rgb(26 35 71 / 0.74);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(99 102 241 / 0.48) 0%, rgb(168 85 247 / 0.34) 55%, rgb(56 189 248 / 0.30) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #312E81 0%, #5B46E8 52%, #C084FC 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.16);
+  --pf-glass-shadow:    0 18px 46px -14px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05) inset;
   --pf-ink:             #EEF2FF;
-  --pf-ink2:            #A6B2D8;
+  --pf-ink2:            #AAB6DC;
   --pf-action:          #818CF8;
   --pf-accent:          #E879F9;
+  --pf-halo-rose:       rgb(251 113 133 / 0.36);
+  --pf-halo-amber:      rgb(251 191 36 / 0.32);
+  --pf-halo-indigo:     rgb(129 140 248 / 0.38);
   --pf-gradient:        linear-gradient(135deg, #818CF8 0%, #C084FC 55%, #F472B6 100%);
-  --pf-action-fg:       #0B1020;
-  --pf-action-soft:     #1E2452;
-  --pf-action-border:   #4F58A8;
+  --pf-action-fg:       #0A0E1F;
+  --pf-action-soft:     rgb(30 36 82 / 0.84);
+  --pf-action-border:   rgb(108 117 212 / 0.72);
   --pf-urgent:          #FBBF24;
   --pf-urgent-fg:       #2A1700;
-  --pf-urgent-bg:       #33260F;
+  --pf-urgent-bg:       rgb(51 38 15 / 0.85);
   --pf-urgent-border:   #9A6D1F;
   --pf-emergency:       #FB7185;
   --pf-emergency-fg:    #2D0610;
-  --pf-emergency-bg:    #3B1726;
+  --pf-emergency-bg:    rgb(59 23 38 / 0.85);
   --pf-emergency-border:#A33B55;
-  --pf-line:            #28335D;
+  --pf-line:            rgb(64 78 130 / 0.60);
   --pf-success:         #38BDF8;
-  --pf-success-bg:      #102A44;
+  --pf-success-bg:      rgb(16 42 68 / 0.85);
   --pf-success-border:  #1D6A9E;
-  --pf-training-bg:     #36270D;
+  --pf-training-bg:     rgb(54 39 13 / 0.90);
   --pf-training-border: #D97706;
   --pf-training-fg:     #FDE68A;
+  --pf-spot:            rgb(199 210 254 / 0.22);
   --pf-swatch-a:        #818CF8;
   --pf-swatch-b:        #E879F9;
   color-scheme: dark;
 }
 
-/* ─── Theme 4: Sunset Coral (warm rose-ivory & crimson-amber) ───────────── */
+/* ─── Theme 4: Sunset Coral (warm blush-ivory glass & rose-peach blend) ──── */
 [data-theme="sunset"] {
-  --pf-canvas:          #FFF6F4;
-  --pf-canvas-glow-1:   rgb(244 63 94 / 0.13);
-  --pf-canvas-glow-2:   rgb(251 146 60 / 0.14);
-  --pf-surface:         #FFFFFF;
-  --pf-surface-alt:     #FDECE9;
+  --pf-canvas:          #FEF2F0;
+  --pf-canvas-base:     #FBEAE7;
+  --pf-mesh-1:          rgb(244 63 94 / 0.22);
+  --pf-mesh-2:          rgb(251 146 60 / 0.24);
+  --pf-mesh-3:          rgb(192 132 252 / 0.16);
+  --pf-mesh-4:          rgb(253 186 116 / 0.22);
+  --pf-surface:         rgb(255 255 255 / 0.82);
+  --pf-surface-solid:   #FFFFFF;
+  --pf-surface-alt:     rgb(253 236 233 / 0.80);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(217 31 86 / 0.78) 0%, rgb(249 115 22 / 0.56) 60%, rgb(253 186 116 / 0.65) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #BE123C 0%, #E11D48 48%, #FB923C 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.78);
+  --pf-glass-shadow:    0 14px 38px -12px rgb(190 18 60 / 0.16), 0 2px 8px -2px rgb(190 18 60 / 0.08);
   --pf-ink:             #241421;
   --pf-ink2:            #66485A;
   --pf-action:          #D91F56;
   --pf-accent:          #EA580C;
+  --pf-halo-rose:       rgb(244 63 94 / 0.28);
+  --pf-halo-amber:      rgb(249 115 22 / 0.28);
+  --pf-halo-indigo:     rgb(168 85 247 / 0.24);
   --pf-gradient:        linear-gradient(135deg, #D91F56 0%, #EA580C 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     #FFEAF0;
-  --pf-action-border:   #FCA5BE;
+  --pf-action-soft:     rgb(255 234 240 / 0.92);
+  --pf-action-border:   rgb(252 165 190 / 0.85);
   --pf-urgent:          #9A3412;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       #FFF1E6;
+  --pf-urgent-bg:       rgb(255 241 230 / 0.92);
   --pf-urgent-border:   #FDBA74;
   --pf-emergency:       #9F1239;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    #FFE4E8;
+  --pf-emergency-bg:    rgb(255 228 232 / 0.92);
   --pf-emergency-border:#FB7185;
-  --pf-line:            #F0D9DC;
+  --pf-line:            rgb(240 212 216 / 0.85);
   --pf-success:         #6D28D9;
-  --pf-success-bg:      #F3E8FF;
+  --pf-success-bg:      rgb(243 232 255 / 0.92);
   --pf-success-border:  #C4B5FD;
-  --pf-training-bg:     #FEF3C7;
+  --pf-training-bg:     rgb(254 243 199 / 0.92);
   --pf-training-border: #D97706;
   --pf-training-fg:     #78350F;
+  --pf-spot:            rgb(255 255 255 / 0.60);
   --pf-swatch-a:        #D91F56;
   --pf-swatch-b:        #F97316;
   color-scheme: light;
 }
 
-/* ─── Theme 5: Prism Azure (ice-mist & electric cerulean-indigo) ────────── */
+/* ─── Theme 5: Prism Azure (glacier-mist glass & cerulean-indigo blend) ─── */
 [data-theme="ocean"] {
-  --pf-canvas:          #F1F7FE;
-  --pf-canvas-glow-1:   rgb(14 165 233 / 0.14);
-  --pf-canvas-glow-2:   rgb(99 102 241 / 0.12);
-  --pf-surface:         #FFFFFF;
-  --pf-surface-alt:     #E6F1FC;
+  --pf-canvas:          #EAF5FE;
+  --pf-canvas-base:     #E1EFFC;
+  --pf-mesh-1:          rgb(14 165 233 / 0.25);
+  --pf-mesh-2:          rgb(99 102 241 / 0.22);
+  --pf-mesh-3:          rgb(45 212 191 / 0.16);
+  --pf-mesh-4:          rgb(125 211 252 / 0.24);
+  --pf-surface:         rgb(255 255 255 / 0.82);
+  --pf-surface-solid:   #FFFFFF;
+  --pf-surface-alt:     rgb(230 241 252 / 0.82);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(2 132 199 / 0.82) 0%, rgb(56 189 248 / 0.56) 55%, rgb(165 180 252 / 0.68) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #075985 0%, #0284C7 50%, #6366F1 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.80);
+  --pf-glass-shadow:    0 14px 38px -12px rgb(2 132 199 / 0.16), 0 2px 8px -2px rgb(2 132 199 / 0.08);
   --pf-ink:             #0C1F38;
   --pf-ink2:            #3E5675;
   --pf-action:          #0369A1;
   --pf-accent:          #4F46E5;
+  --pf-halo-rose:       rgb(244 63 94 / 0.24);
+  --pf-halo-amber:      rgb(245 158 11 / 0.26);
+  --pf-halo-indigo:     rgb(2 132 199 / 0.26);
   --pf-gradient:        linear-gradient(135deg, #0284C7 0%, #4F46E5 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     #E0F2FE;
-  --pf-action-border:   #7DD3FC;
+  --pf-action-soft:     rgb(224 242 254 / 0.92);
+  --pf-action-border:   rgb(125 211 252 / 0.85);
   --pf-urgent:          #9A3412;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       #FFF3E6;
+  --pf-urgent-bg:       rgb(255 243 230 / 0.92);
   --pf-urgent-border:   #FDBA74;
   --pf-emergency:       #BE123C;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    #FFF1F2;
+  --pf-emergency-bg:    rgb(255 241 242 / 0.92);
   --pf-emergency-border:#FDA4AF;
-  --pf-line:            #D0E2F4;
+  --pf-line:            rgb(200 220 242 / 0.85);
   --pf-success:         #1D4ED8;
-  --pf-success-bg:      #EFF6FF;
+  --pf-success-bg:      rgb(239 246 255 / 0.92);
   --pf-success-border:  #93C5FD;
-  --pf-training-bg:     #FEF3C7;
+  --pf-training-bg:     rgb(254 243 199 / 0.92);
   --pf-training-border: #D97706;
   --pf-training-fg:     #78350F;
+  --pf-spot:            rgb(255 255 255 / 0.60);
   --pf-swatch-a:        #0284C7;
   --pf-swatch-b:        #6366F1;
   color-scheme: light;
@@ -194,11 +254,7 @@
 
   body {
     margin: 0;
-    background-color: var(--pf-canvas);
-    background-image:
-      radial-gradient(at 8% 0%, var(--pf-canvas-glow-1) 0px, transparent 48%),
-      radial-gradient(at 92% 100%, var(--pf-canvas-glow-2) 0px, transparent 46%);
-    background-attachment: fixed;
+    background-color: var(--pf-canvas-base);
     color: var(--pf-ink);
     font-family: "Noto Sans", "Noto Sans Gujarati", "Noto Sans Devanagari", system-ui, sans-serif;
     line-height: 1.55;
@@ -210,25 +266,227 @@
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    position: relative;
+    z-index: 1;
   }
 
   /* Clear visible keyboard focus indicator across all interactive controls */
   :focus-visible {
     outline: 2px solid var(--pf-action);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
-  /* Selection */
   ::selection {
     background: var(--pf-action);
     color: var(--pf-action-fg);
   }
 }
 
-/* ─── Dynamic aesthetic accents ─────────────────────────────────────────── */
+/* ─── Slow-moving ambient mesh gradient backdrop ────────────────────────── */
+.pf-mesh-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--pf-canvas-base);
+}
+
+.pf-mesh-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(84px);
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.pf-mesh-blob-1 {
+  width: 52vw;
+  height: 52vw;
+  max-width: 760px;
+  max-height: 760px;
+  top: -8%;
+  left: -4%;
+  background: var(--pf-mesh-1);
+  animation: pfMeshFloatA 22s ease-in-out infinite alternate;
+}
+
+.pf-mesh-blob-2 {
+  width: 48vw;
+  height: 48vw;
+  max-width: 680px;
+  max-height: 680px;
+  top: 12%;
+  right: -6%;
+  background: var(--pf-mesh-2);
+  animation: pfMeshFloatB 26s ease-in-out infinite alternate;
+}
+
+.pf-mesh-blob-3 {
+  width: 44vw;
+  height: 44vw;
+  max-width: 640px;
+  max-height: 640px;
+  bottom: -10%;
+  left: 22%;
+  background: var(--pf-mesh-3);
+  animation: pfMeshFloatC 28s ease-in-out infinite alternate;
+}
+
+.pf-mesh-blob-4 {
+  width: 38vw;
+  height: 38vw;
+  max-width: 540px;
+  max-height: 540px;
+  bottom: 4%;
+  right: 16%;
+  background: var(--pf-mesh-4);
+  animation: pfMeshFloatA 30s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes pfMeshFloatA {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(4vw, 3vh, 0) scale(1.06); }
+  100% { transform: translate3d(-2vw, 6vh, 0) scale(0.96); }
+}
+
+@keyframes pfMeshFloatB {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-5vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(-1vw, -3vh, 0) scale(0.95); }
+}
+
+@keyframes pfMeshFloatC {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(5vw, -4vh, 0) scale(1.05); }
+  100% { transform: translate3d(-4vw, -2vh, 0) scale(0.98); }
+}
+
+/* ─── Glassmorphism & Luminous Layering ─────────────────────────────────── */
 .pf-canvas-ambient {
   background-color: transparent;
+}
+
+.pf-glass-chrome {
+  background-color: var(--pf-surface);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-color: var(--pf-glass-border);
+}
+
+.pf-glass-card {
+  background-color: var(--pf-surface);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  border: 1px solid var(--pf-glass-border);
+  box-shadow: var(--pf-glass-shadow);
+}
+
+.pf-glass-inner {
+  background-color: var(--pf-surface-solid);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 8px 24px -10px rgb(30 34 110 / 0.14);
+}
+
+[data-theme="night"] .pf-glass-inner {
+  background-color: rgb(14 20 44 / 0.84);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.55);
+}
+
+/* Nested luminous bento frame (essence of reference image) */
+.pf-bento-frame {
+  background: var(--pf-frame-bg);
+  border: 1px solid var(--pf-glass-border);
+  box-shadow: var(--pf-glass-shadow);
+}
+
+.pf-bento-hero {
+  background: var(--pf-hero-bg);
+  border: 1px solid rgb(255 255 255 / 0.28);
+  box-shadow: var(--pf-glass-shadow);
+}
+
+/* ─── Bento Micro-Interactions: 3D tilt + mouse-illuminated border sheen ── */
+.pf-bento-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --glow-opacity: 0;
+  position: relative;
+  border-radius: 26px;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  will-change: transform;
+}
+
+.pf-bento-card:hover {
+  --glow-opacity: 1;
+}
+
+.pf-bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glow-opacity);
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--pf-spot),
+    transparent 55%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.pf-bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  opacity: var(--glow-opacity);
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgb(255 255 255 / 0.95),
+    transparent 65%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Subtle micro-preview animations inside bento cards on hover */
+.pf-bento-card .pf-spark-halo {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pf-bento-card:hover .pf-spark-halo {
+  transform: scale(1.28);
+  opacity: 0.95;
+}
+
+.pf-bento-card .pf-chevron-nudge {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-bento-card:hover .pf-chevron-nudge {
+  transform: translateX(3px);
+}
+
+.pf-bento-card .pf-step-lift {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-bento-card:hover .pf-step-lift {
+  transform: translateY(-2px);
 }
 
 .pf-accent-top {
@@ -244,9 +502,25 @@
   background: var(--pf-gradient);
 }
 
-.pf-btn-gradient {
-  background-image: var(--pf-gradient);
-  color: var(--pf-action-fg);
+/* ─── Shared-Element View Transitions ────────────────────────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-group(*) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pfDetailEnter {
+  0%   { opacity: 0.85; transform: scale(0.965) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.pf-detail-enter {
+  animation: pfDetailEnter 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ─── Reduced motion ─────────────────────────────────────────────────────── */
@@ -257,9 +531,24 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .pf-mesh-blob {
+    animation: none !important;
+  }
+  .pf-bento-card {
+    transform: none !important;
+  }
+  .pf-bento-card::after,
+  .pf-bento-card::before {
+    display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
-/* ─── Ledger density adjustments (keeps readable text & touch targets) ──── */
+/* ─── Ledger density adjustments ────────────────────────────────────────── */
 [data-theme="ledger"] .ledger-compact-head {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
@@ -270,20 +559,20 @@
   padding-bottom: 0.55rem;
 }
 
-/* ─── Skip link (visible only on keyboard focus) ────────────────────────── */
+/* ─── Skip link ─────────────────────────────────────────────────────────── */
 .skip-link {
   position: fixed;
   top: -100px;
   left: 12px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   background-image: var(--pf-gradient);
   color: var(--pf-action-fg);
   font-weight: 600;
   font-size: 14px;
   text-decoration: none;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.22);
 }
 
 .skip-link:focus-visible {
@@ -293,18 +582,24 @@
 /* ─── Banners ────────────────────────────────────────────────────────────── */
 .pf-banner-training {
   background-color: var(--pf-training-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--pf-training-border);
   color: var(--pf-training-fg);
 }
 
 .pf-banner-offline {
   background-color: var(--pf-emergency-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--pf-emergency-border);
   color: var(--pf-emergency);
 }
 
 .pf-banner-stale {
   background-color: var(--pf-urgent-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--pf-urgent-border);
   color: var(--pf-urgent);
 }

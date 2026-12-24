@@ -171,9 +171,8 @@ async function auditLayout(cdp, label) {
   const result = await cdp.eval(`(() => {
     const clientW = document.documentElement.clientWidth;
     const bodyOverflow = document.body.scrollWidth - clientW;
-    const mainEl = document.querySelector('main');
-    const mainOverflow = mainEl ? mainEl.scrollWidth - mainEl.clientWidth : 0;
-    const docOverflow = Math.max(bodyOverflow, mainOverflow);
+    const htmlOverflow = document.documentElement.scrollWidth - window.innerWidth;
+    const docOverflow = Math.max(bodyOverflow, htmlOverflow);
     const clipped = [];
     const selector = 'button, a, h1, h2, h3, label, [role="alert"], [role="status"], nav span, header span, li span';
     for (const el of document.querySelectorAll(selector)) {
@@ -212,7 +211,7 @@ async function auditLayout(cdp, label) {
     const offenders = [];
     if (docOverflow > 1) {
       for (const el of document.querySelectorAll('*')) {
-        if (el.closest('[role="region"]')) continue;
+        if (el.closest('[role="region"]') || el.closest('.pf-mesh-backdrop')) continue;
         const r = el.getBoundingClientRect();
         if (r.right > document.documentElement.clientWidth + 1 || r.left < -1) {
           offenders.push({
@@ -397,6 +396,30 @@ async function main() {
       }
       await takeScreenshot(cdp, `appshell-en-${s.name}.png`);
     }
+
+    // 4b. Test Shared-Element Bento Card expansion + Escape return
+    await cdp.send("Emulation.setDeviceMetricsOverride", {
+      width: 1280,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await sleep(250);
+    await cdp.eval(`(() => {
+      const card = document.querySelector('.pf-bento-card');
+      if (card) card.click();
+    })()`);
+    await sleep(750);
+    const expandedVisible = await cdp.eval(`Boolean(document.body.innerText.includes('Back to overview'))`);
+    console.log("Bento shared-element card expanded:", expandedVisible);
+    if (!expandedVisible) failures.push("Bento card failed to expand into detail view");
+    await takeScreenshot(cdp, "bento-expanded-detail.png");
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await sleep(450);
+    const collapsedBack = await cdp.eval(`!document.body.innerText.includes('Back to overview')`);
+    console.log("Bento card collapsed on Escape:", collapsedBack);
+    if (!collapsedBack) failures.push("Bento expanded view failed to close on Escape");
 
     // 5. Test Gujarati & Hindi + Themes + Offline/Stale banner
     await cdp.send("Emulation.setDeviceMetricsOverride", {

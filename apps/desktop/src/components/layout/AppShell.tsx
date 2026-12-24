@@ -63,6 +63,7 @@ import {
 } from "../../lib/connectionStore";
 import { PulseFlowMark } from "../brand/PulseFlowMark";
 import { ThemeSwitcher } from "../ui/ThemeSwitcher";
+import { BentoOverview } from "./BentoOverview";
 import { ComponentShowcase } from "./ComponentShowcase";
 import type { AppTheme } from "../../app/App";
 
@@ -249,7 +250,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
       </a>
 
       {/* ─── Top Bar ──────────────────────────────────────────────────────── */}
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2.5 shrink-0">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pf-glass-chrome px-4 py-2.5 shrink-0">
         {/* Left: Brand + active user/role */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
@@ -396,7 +397,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
         <nav
           aria-label={t("primaryNavigation")}
           className={cn(
-            "flex md:flex-col border-b md:border-b-0 md:border-r border-line bg-surface shrink-0",
+            "flex md:flex-col border-b md:border-b-0 md:border-r pf-glass-chrome shrink-0",
             "transition-[width] duration-150 motion-reduce:transition-none",
             navCollapsed ? "md:w-[72px]" : "md:w-[216px]"
           )}
@@ -512,7 +513,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto p-4 sm:p-6 min-w-0 focus:outline-none"
+          className="flex-1 p-4 sm:p-6 min-w-0 focus:outline-none"
         >
           <div className="mx-auto max-w-6xl flex flex-col gap-5 min-w-0">
             {activeNav === "components" ? (
@@ -562,56 +563,15 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                   </div>
                 </div>
 
-                {/* Summary Stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                  <Card padding="sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-ink2 break-words">
-                        {t("shell.summaryActive")}
-                      </span>
-                      <Activity className="h-4 w-4 shrink-0 text-action" aria-hidden="true" />
-                    </div>
-                    <p className="mt-1.5 text-2xl font-bold text-ink">
-                      {formatNumber(summaryCounts.active, i18n.language)}
-                    </p>
-                  </Card>
-
-                  <Card padding="sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-emergency break-words">
-                        {t("shell.summaryEmergency")}
-                      </span>
-                      <PriorityBadge priority="emergency" label={t("priority.emergency")} />
-                    </div>
-                    <p className="mt-1.5 text-2xl font-bold text-ink">
-                      {formatNumber(summaryCounts.emergency, i18n.language)}
-                    </p>
-                  </Card>
-
-                  <Card padding="sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-urgent break-words">
-                        {t("shell.summaryUrgent")}
-                      </span>
-                      <PriorityBadge priority="urgent" label={t("priority.urgent")} />
-                    </div>
-                    <p className="mt-1.5 text-2xl font-bold text-ink">
-                      {formatNumber(summaryCounts.urgent, i18n.language)}
-                    </p>
-                  </Card>
-
-                  <Card padding="sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-success break-words">
-                        {t("shell.summaryReleased")}
-                      </span>
-                      <StatusBadge status="released" label={t("status.released")} />
-                    </div>
-                    <p className="mt-1.5 text-2xl font-bold text-ink">
-                      {formatNumber(summaryCounts.released, i18n.language)}
-                    </p>
-                  </Card>
-                </div>
+                {/* Signature Bento Grid with Glassmorphism, 3D tilt & Shared-Element View Transitions */}
+                <BentoOverview
+                  roleLabel={roleHeading}
+                  facilityLabel={t(`facilities.${facilityKey}`)}
+                  orders={SYNTHETIC_ORDERS}
+                  statusLabels={statusLabels}
+                  trackStateLabels={trackStateLabels}
+                  onInspectOrder={(order) => setSelectedOrder(order)}
+                />
 
                 {/* Handoff Queue Table Card */}
                 <Card>

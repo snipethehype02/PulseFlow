@@ -47,23 +47,33 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col pf-canvas-ambient text-ink">
-      {isTrainingMode && (
-        <div
-          className="pf-banner-training flex items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-semibold leading-snug"
-          role="status"
-          aria-live="polite"
-        >
-          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="break-words">{t("trainingMode")}</span>
-        </div>
-      )}
+    <>
+      {/* Slow-moving luminous mesh gradient canvas (respects prefers-reduced-motion) */}
+      <div className="pf-mesh-backdrop" aria-hidden="true">
+        <div className="pf-mesh-blob pf-mesh-blob-1" />
+        <div className="pf-mesh-blob pf-mesh-blob-2" />
+        <div className="pf-mesh-blob pf-mesh-blob-3" />
+        <div className="pf-mesh-blob pf-mesh-blob-4" />
+      </div>
 
-      {!session ? (
-        <SignInPage theme={theme} onThemeChange={setTheme} />
-      ) : (
-        <AppShell theme={theme} onThemeChange={setTheme} />
-      )}
-    </div>
+      <div className="flex min-h-screen w-full flex-col pf-canvas-ambient text-ink relative z-10">
+        {isTrainingMode && (
+          <div
+            className="pf-banner-training flex items-center justify-center gap-2 px-4 py-1.5 text-center text-xs font-semibold leading-snug"
+            role="status"
+            aria-live="polite"
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="break-words">{t("trainingMode")}</span>
+          </div>
+        )}
+
+        {!session ? (
+          <SignInPage theme={theme} onThemeChange={setTheme} />
+        ) : (
+          <AppShell theme={theme} onThemeChange={setTheme} />
+        )}
+      </div>
+    </>
   );
 }
