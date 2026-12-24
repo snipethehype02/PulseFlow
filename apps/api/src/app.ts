@@ -8,6 +8,7 @@ import swaggerUi from "@fastify/swagger-ui";
 import { authPlugin } from "./plugins/auth.js";
 import { dbPlugin } from "./plugins/db.js";
 import { errorHandler } from "./plugins/errorHandler.js";
+import { hospitalAdapterPlugin } from "./plugins/hospitalAdapter.js";
 
 import { authRoutes } from "./modules/auth/routes.js";
 import { patientRoutes } from "./modules/patients/routes.js";
@@ -89,6 +90,7 @@ export async function buildApp() {
   // ─── Plugins ────────────────────────────────────────────────────────────────
   await app.register(dbPlugin);
   await app.register(authPlugin);
+  await app.register(hospitalAdapterPlugin);
   await app.register(errorHandler);
 
   // ─── Routes ─────────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 
 export const patientRoutes: FastifyPluginAsync = async (app) => {
+
   // GET /patients/search
   app.get(
     "/search",
@@ -21,24 +22,37 @@ export const patientRoutes: FastifyPluginAsync = async (app) => {
         },
       },
     },
-    async (req) => {
-      // TODO WP2: delegate to hospital adapter
-      // Server-side: enforce facilityId from req.staff.facilityId
-      // Never allow cross-facility search
-      const { q, limit = 10 } = req.query as { q: string; limit?: number; cursor?: string };
-      app.log.info({ query: q, facilityId: req.staff.facilityId, limit }, "Patient search");
+    async (req, reply) => {
+      const { q, limit = 10 } = req.query as { q: string; limit?: number };
+      const { facilityId } = req.staff;
 
-      // Stub — returns empty until adapter is wired
+      const result = await app.hospitalAdapter.searchPatients({
+        facilityId,
+        query: q,
+        pagination: { limit },
+      });
+
+      if (!result.ok) {
+        app.log.warn({ error: result.error }, "Hospital adapter unavailable during patient search");
+        return reply.status(503).send({
+          code: "HOSPITAL_SOURCE_UNAVAILABLE",
+          message: "Patient search is temporarily unavailable — the hospital data source cannot be reached. Please try again shortly.",
+          correlationId: req.id,
+          lastAvailableAt: result.error.lastAvailableAt,
+        });
+      }
+
       return {
-        items: [],
-        nextCursor: null,
-        total: 0,
-        source: "stub — hospital adapter not yet connected",
+        items: result.data.items,
+        nextCursor: result.data.nextCursor,
+        source: result.data.items[0]?.sourceSystem ?? "unknown",
+        // Always show when this data was last synced
+        syncedAt: result.data.items[0]?.lastSyncAt ?? null,
       };
     }
   );
 
-  // GET /patients/:id — full patient summary (role-filtered fields)
+  // GET /patients/:id
   app.get(
     "/:id",
     {
@@ -50,36 +64,55 @@ export const patientRoutes: FastifyPluginAsync = async (app) => {
         params: {
           type: "object",
           required: ["id"],
-          properties: { id: { type: "string", format: "uuid" } },
+          properties: { id: { type: "string" } },
         },
       },
     },
     async (req, reply) => {
       const { id } = req.params as { id: string };
-      // TODO WP2: query hospital adapter, enforce facility boundary
-      app.log.info({ patientId: id, facilityId: req.staff.facilityId }, "Patient fetch");
-      return reply.status(404).send({
-        code: "NOT_FOUND",
-        message: "Patient not found",
-        correlationId: req.id,
-      });
+      const { facilityId } = req.staff;
+
+      const result = await app.hospitalAdapter.getPatient({ facilityId, sourceId: id });
+
+      if (!result.ok) {
+        return reply.status(503).send({
+          code: "HOSPITAL_SOURCE_UNAVAILABLE",
+          message: "Patient record is temporarily unavailable.",
+          correlationId: req.id,
+          lastAvailableAt: result.error.lastAvailableAt,
+        });
+      }
+
+      if (!result.data) {
+        return reply.status(404).send({
+          code: "NOT_FOUND",
+          message: "Patient not found",
+          correlationId: req.id,
+        });
+      }
+
+      // Role-filtered response — operations role never reaches this route
+      return { patient: result.data };
     }
   );
 
-  // POST /patients/:id/checkin-token — issue one-time check-in token
+  // POST /patients/:id/checkin-token — WP4
   app.post(
     "/:id/checkin-token",
     {
       preHandler: [app.requireRole("reception")],
       schema: {
         tags: ["patients"],
-        summary: "Issue a one-time check-in token for a patient appointment",
+        summary: "Issue a one-time check-in token (WP4)",
         security: [{ bearerAuth: [] }],
       },
     },
     async (_req, reply) => {
-      // TODO WP4: generate token, hash it, store with 90s expiry
-      return reply.status(501).send({ code: "NOT_IMPLEMENTED", message: "WP4", correlationId: _req.id });
+      return reply.status(501).send({
+        code: "NOT_IMPLEMENTED",
+        message: "Check-in tokens will be implemented in WP4.",
+        correlationId: _req.id,
+      });
     }
   );
 };
