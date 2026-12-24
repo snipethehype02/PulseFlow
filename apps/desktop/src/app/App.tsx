@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSessionStore } from "../lib/sessionStore.js";
-import { AppShell } from "../components/layout/AppShell.js";
-import { SignInPage } from "../features/auth/SignInPage.js";
-import { LoadingScreen } from "../components/ui/LoadingScreen.js";
+import { useSessionStore } from "../lib/sessionStore";
+import { AppShell } from "../components/layout/AppShell";
+import { SignInPage } from "../features/auth/SignInPage";
+import { LoadingScreen } from "../components/ui/LoadingScreen";
 
 export default function App() {
   const { i18n } = useTranslation();

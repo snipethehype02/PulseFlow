@@ -8,19 +8,18 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    extensions: [".ts", ".tsx", ".js", ".jsx", ".json"],
   },
-  // Tauri dev server — do not expose outside localhost
   server: {
     port: 1420,
     strictPort: true,
     host: "127.0.0.1",
+    open: true,
   },
-  // Vite build for Tauri
   build: {
-    target: "chrome105", // WebView2 Chromium baseline
+    target: "chrome105",
     outDir: "dist",
   },
-  // Prevent Vite from obscuring Rust errors
   clearScreen: false,
   envPrefix: ["VITE_", "TAURI_"],
 });

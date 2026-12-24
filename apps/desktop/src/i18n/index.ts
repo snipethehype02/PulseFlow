@@ -24,7 +24,7 @@ import hiOperations from "./hi-IN/operations.json";
 
 void i18n.use(initReactI18next).init({
   lng: "en-IN",
-  fallbackLng: false, // No silent fallback — a missing key must be fixed
+  fallbackLng: false,
   ns: ["common", "reception", "doctor", "laboratory", "reports", "operations"],
   defaultNS: "common",
   resources: {

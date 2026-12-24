@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useSessionStore } from "../../lib/sessionStore.js";
+import { useSessionStore } from "../../lib/sessionStore";
 import type { StaffMember } from "@pulseflow/contracts";
 
 /**

@@ -1,9 +1,9 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import App from "./app/App.js";
+import App from "./app/App";
 import "./styles/globals.css";
-import "./i18n/index.js";
+import "./i18n";
 
 const queryClient = new QueryClient({
   defaultOptions: {
