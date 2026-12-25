@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "../apiClient";
+import { ApiError, apiClient } from "../apiClient";
 import { isNetworkUnavailableError } from "../errorMapper";
 import { getAccessToken } from "../useAuth";
 
@@ -71,6 +71,9 @@ export function useReports(facilityId: string) {
         const res = await apiClient.get<{ items: FacilityReport[] }>("/reports", token);
         return { items: res.items, synthetic: false };
       } catch (err) {
+        if (err instanceof ApiError && err.statusCode === 403) {
+          return { items: [], synthetic: false };
+        }
         if (isNetworkUnavailableError(err)) {
           return { items: [...syntheticReports], synthetic: true };
         }

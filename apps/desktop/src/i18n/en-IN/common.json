@@ -255,5 +255,46 @@
     "validation": "Please check the entered fields and try again.",
     "adapterUnavailable": "Hospital data source is temporarily unavailable (503). Please try again shortly.",
     "networkUnavailable": "API unreachable — running in local synthetic training mode."
+  },
+  "assistant": {
+    "fabLabel": "Health Guide",
+    "title": "Patient Health Guide",
+    "subtitle": "Plain-language test explanations & report lookup",
+    "privacyBadge": "Private: only public test codes sent · MedlinePlus (NLM)",
+    "welcome": "Hello! Ask me what a blood count, metabolic panel, or cholesterol test is, or ask about your released report (in English, ગુજરાતી, or हिन्दी).",
+    "inputPlaceholder": "Ask in English, ગુજરાતી, or हिन्दी...",
+    "send": "Send",
+    "typing": "Looking up plain-language guide...",
+    "sourceCredit": "Source: MedlinePlus (U.S. National Library of Medicine)",
+    "readFullPage": "Read full page on MedlinePlus",
+    "offlineNote": "Offline mode — showing local plain-language summary.",
+    "emergencyTitle": "Urgent Safety Notice",
+    "emergencyReply": "This guide is not monitored for emergencies. If you have chest pain, trouble breathing, or feel severely unwell, please call emergency services or go to the nearest emergency desk right away.",
+    "adviceReply": "I cannot give medical advice or recommend medicines or doses. Please ask your doctor or care team before starting or changing any treatment.",
+    "reportNotFound": "I couldn't find a released report matching that test yet. Please check back after your report is released or ask your care desk.",
+    "reportAnswerPrefix": "From your released report",
+    "fallbackReply": "I can explain what a Complete Blood Count (CBC), Basic Metabolic Panel (BMP), or Cholesterol test is, or look up your released report values. Try one of the quick questions below!",
+    "chips": {
+      "cbc": "What is a blood count?",
+      "bmp": "What is a metabolic panel?",
+      "cholesterol": "What is a cholesterol test?",
+      "myResult": "What was my haemoglobin?",
+      "advice": "Should I take iron?",
+      "emergency": "I have chest pain"
+    },
+    "topics": {
+      "58410-2": {
+        "title": "Complete Blood Count (CBC)",
+        "summary": "A complete blood count (CBC) measures the number and size of red blood cells, white blood cells, and platelets in your blood to check overall health and screen for conditions like anaemia or infection."
+      },
+      "24321-2": {
+        "title": "Basic Metabolic Panel (BMP)",
+        "summary": "A basic metabolic panel (BMP) checks eight substances in your blood—including glucose, calcium, and electrolytes—to show how your kidneys, blood sugar, and fluid balance are working."
+      },
+      "24331-1": {
+        "title": "Cholesterol Levels",
+        "summary": "A cholesterol test measures different fats in your blood (such as LDL, HDL, and triglycerides) to help assess heart and blood vessel health."
+      }
+    }
   }
 }

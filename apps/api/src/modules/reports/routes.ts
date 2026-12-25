@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import { workflowStore } from "../workflows/memoryStore.js";
+import { fetchMedlinePlusTopic, isSupportedLoincCode } from "./medlineplus.js";
 
 export const reportRoutes: FastifyPluginAsync = async (app) => {
   // GET /reports — list reports (patient_assisted sees released only)
@@ -17,6 +18,38 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
       const releasedOnly = req.staff.role === "patient_assisted";
       const items = workflowStore.listReports(req.staff.facilityId, releasedOnly);
       return { items };
+    }
+  );
+
+  // GET /reports/medlineplus?code=... — fetch cached plain-language test info by public LOINC code
+  app.get(
+    "/medlineplus",
+    {
+      preHandler: [app.authenticate],
+      schema: {
+        tags: ["reports"],
+        summary: "Fetch simplified MedlinePlus test explanation by public LOINC code",
+        security: [{ bearerAuth: [] }],
+        querystring: {
+          type: "object",
+          required: ["code"],
+          properties: {
+            code: { type: "string" },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { code } = req.query as { code: string };
+      if (!isSupportedLoincCode(code)) {
+        return reply.status(400).send({
+          code: "UNSUPPORTED_TEST_CODE",
+          message: "Supported LOINC codes are 58410-2, 24321-2, and 24331-1.",
+          correlationId: req.id,
+        });
+      }
+
+      return fetchMedlinePlusTopic(code);
     }
   );
 
