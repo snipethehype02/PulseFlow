@@ -45,5 +45,7 @@
   "noSlotsAvailable": "No slots available for this date.",
   "bookingSuccess": "Appointment booked",
   "patientSearchResults": "Patient search results",
-  "dobLabel": "DOB"
+  "dobLabel": "DOB",
+  "selectDate": "Appointment date",
+  "searchInModal": "Filter patients by name or Nexus ID…"
 }

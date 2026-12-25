@@ -67,12 +67,16 @@ export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [modalPatientFilter, setModalPatientFilter] = useState("");
+  const debouncedModalPatient = useDebouncedValue(modalPatientFilter, 250);
   const [selectedPatient, setSelectedPatient] = useState<PatientSummary | null>(null);
   const [selectedSlotId, setSelectedSlotId] = useState("");
 
   const todayQuery = useTodayAppointments(facilityId);
   const searchQuery = usePatientSearch(debouncedQuery, facilityId);
-  const slotsQuery = useAppointmentSlots(facilityId);
+  const modalSearchQuery = usePatientSearch(debouncedModalPatient, facilityId);
+  const slotsQuery = useAppointmentSlots(facilityId, selectedDate);
 
   const bookMutation = useBookAppointment(facilityId);
   const issueTokenMutation = useIssueCheckInToken(facilityId);
@@ -525,31 +529,56 @@ export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
       >
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="booking-patient" className="text-sm font-medium text-ink">
-              {t("selectPatient", { ns: "reception" })}
+            <label htmlFor="booking-date" className="text-sm font-medium text-ink">
+              {t("selectDate", { ns: "reception" })}
             </label>
+            <input
+              id="booking-date"
+              type="date"
+              value={selectedDate}
+              onChange={(e) => {
+                setSelectedDate(e.target.value);
+                setSelectedSlotId("");
+              }}
+              className="w-full min-h-[42px] rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            />
+          </div>
+
+          <Input
+            label={t("selectPatient", { ns: "reception" })}
+            placeholder={t("searchInModal", { ns: "reception" })}
+            value={modalPatientFilter}
+            onChange={(e) => setModalPatientFilter(e.target.value)}
+            leftIcon={<Search className="h-4 w-4" />}
+          />
+
+          <div className="flex flex-col gap-1.5">
             <select
               id="booking-patient"
+              aria-label={t("selectPatient", { ns: "reception" })}
               value={selectedPatient?.id ?? ""}
               onChange={(e) => {
-                const found = searchResults.find((p) => p.id === e.target.value) ?? null;
+                const pool = modalSearchQuery.data?.items ?? searchResults;
+                const found = pool.find((p) => p.id === e.target.value) ?? null;
                 setSelectedPatient(found);
               }}
               className="w-full min-h-[42px] rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink"
             >
               <option value="">{t("selectPatient", { ns: "reception" })}</option>
-              {(searchResults.length > 0
-                ? searchResults
-                : [
-                    {
-                      id: "10000000-0000-4000-8000-000000000002",
-                      nexusId: "NX-SYNTH2084",
-                      displayName: "Synthetic Patient B",
-                      dateOfBirth: "1979-11-03",
-                      sex: "M" as const,
-                      facilityId,
-                    },
-                  ]
+              {((modalSearchQuery.data?.items?.length ?? 0) > 0
+                ? modalSearchQuery.data!.items
+                : searchResults.length > 0
+                  ? searchResults
+                  : [
+                      {
+                        id: "10000000-0000-4000-8000-000000000002",
+                        nexusId: "NX-SYNTH2084",
+                        displayName: "Synthetic Patient B",
+                        dateOfBirth: "1979-11-03",
+                        sex: "M" as const,
+                        facilityId,
+                      },
+                    ]
               ).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.displayName} ({p.nexusId})

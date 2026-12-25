@@ -45,5 +45,7 @@
   "noSlotsAvailable": "આ તારીખ માટે કોઈ સ્લોટ ઉપલબ્ધ નથી.",
   "bookingSuccess": "મુલાકાત બુક થઈ ગઈ",
   "patientSearchResults": "દર્દી શોધ પરિણામો",
-  "dobLabel": "જન્મ તારીખ"
+  "dobLabel": "જન્મ તારીખ",
+  "selectDate": "મુલાકાતની તારીખ",
+  "searchInModal": "નામ અથવા Nexus ID થી દર્દી ફિલ્ટર કરો…"
 }

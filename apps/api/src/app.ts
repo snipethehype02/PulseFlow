@@ -13,6 +13,7 @@ import { hospitalAdapterPlugin } from "./plugins/hospitalAdapter.js";
 import { authRoutes } from "./modules/auth/routes.js";
 import { patientRoutes } from "./modules/patients/routes.js";
 import { appointmentRoutes } from "./modules/appointments/routes.js";
+import { encounterRoutes } from "./modules/encounters/routes.js";
 import { queueRoutes } from "./modules/queue/routes.js";
 import { reportRoutes } from "./modules/reports/routes.js";
 import { operationsRoutes } from "./modules/operations/routes.js";
@@ -49,8 +50,17 @@ export async function buildApp() {
     contentSecurityPolicy: false, // handled by Tauri CSP on the desktop side
   });
 
+  const allowedOrigins = process.env["CORS_ORIGIN"]
+    ? process.env["CORS_ORIGIN"].split(",").map((o) => o.trim())
+    : [
+        "http://localhost:1420",
+        "http://127.0.0.1:1420",
+        "tauri://localhost",
+        "http://tauri.localhost",
+      ];
+
   await app.register(cors, {
-    origin: process.env["CORS_ORIGIN"] ?? "http://localhost:1420",
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });
@@ -74,6 +84,7 @@ export async function buildApp() {
           { name: "auth", description: "Authentication and session" },
           { name: "patients", description: "Patient identity and Nexus ID" },
           { name: "appointments", description: "Appointments and check-in" },
+          { name: "encounters", description: "Assigned encounters and clinical notes" },
           { name: "queue", description: "Lab queue and PulseQueue" },
           { name: "reports", description: "PulseVault reports and reviews" },
           { name: "operations", description: "PulseOps facility view" },
@@ -97,6 +108,7 @@ export async function buildApp() {
   await app.register(authRoutes, { prefix: "/auth" });
   await app.register(patientRoutes, { prefix: "/patients" });
   await app.register(appointmentRoutes, { prefix: "/appointments" });
+  await app.register(encounterRoutes, { prefix: "/encounters" });
   await app.register(queueRoutes, { prefix: "/queue" });
   await app.register(reportRoutes, { prefix: "/reports" });
   await app.register(operationsRoutes, { prefix: "/operations" });

@@ -58,6 +58,7 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
   const [selectedEncounter, setSelectedEncounter] = useState<AssignedEncounter | null>(null);
   const [draftNote, setDraftNote] = useState("");
   const [priorityDialogOpen, setPriorityDialogOpen] = useState(false);
+  const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [newPriority, setNewPriority] = useState<PriorityLevel>("urgent");
   const [priorityReason, setPriorityReason] = useState("");
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
@@ -87,6 +88,23 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
       });
       setDraftNote("");
       setFeedback({ type: "ok", text: t("done", { ns: "common" }) });
+    } catch (err) {
+      setFeedback({ type: "err", text: mapApiErrorToMessage(err, t) });
+    }
+  };
+
+  const handleOrderInvestigation = async () => {
+    if (!selectedEncounter) return;
+    setFeedback(null);
+    try {
+      await appendNoteMutation.mutateAsync({
+        encounterId: selectedEncounter.id,
+        note: t("orderInvestigation", { ns: "doctor" }),
+      });
+      setFeedback({
+        type: "ok",
+        text: `${t("orderInvestigation", { ns: "doctor" })} — ${t("done", { ns: "common" })}`,
+      });
     } catch (err) {
       setFeedback({ type: "err", text: mapApiErrorToMessage(err, t) });
     }
@@ -194,7 +212,12 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
                 {t("sourceLinked", { ns: "doctor" })}
               </span>
               <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" size="sm" leftIcon={<Link2 className="h-4 w-4" />}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leftIcon={<Link2 className="h-4 w-4" />}
+                  onClick={() => setSourceDialogOpen(true)}
+                >
                   {t("openSource", { ns: "doctor" })}
                 </Button>
                 <Button
@@ -226,7 +249,13 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
               >
                 {t("signNote", { ns: "doctor" })}
               </Button>
-              <Button variant="outline" size="sm" leftIcon={<FlaskConical className="h-4 w-4" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                loading={appendNoteMutation.isPending}
+                leftIcon={<FlaskConical className="h-4 w-4" />}
+                onClick={() => void handleOrderInvestigation()}
+              >
                 {t("orderInvestigation", { ns: "doctor" })}
               </Button>
             </div>
@@ -276,6 +305,44 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
               onChange={(e) => setPriorityReason(e.target.value)}
               required
             />
+          </div>
+        </Dialog>
+
+        <Dialog
+          open={sourceDialogOpen}
+          onClose={() => setSourceDialogOpen(false)}
+          title={t("sourceLinked", { ns: "doctor" })}
+          closeLabel={t("close", { ns: "common" })}
+          size="sm"
+          footer={
+            <Button variant="primary" onClick={() => setSourceDialogOpen(false)}>
+              {t("done", { ns: "common" })}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-3 text-sm">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3">
+              <span className="text-ink2">{t("colEncounter", { ns: "doctor" })}</span>
+              <span className="font-semibold text-ink">{selectedEncounter.encounterCode}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3">
+              <span className="text-ink2">{t("colStage", { ns: "doctor" })}</span>
+              <StatusBadge
+                status={selectedEncounter.stage}
+                label={t(`status.${selectedEncounter.stage}`, { ns: "common" })}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface p-3">
+              <span className="text-ink2">{t("colAllergy", { ns: "doctor" })}</span>
+              <Badge
+                variant={selectedEncounter.allergyState === "unknown" ? "urgent" : "success"}
+                size="sm"
+              >
+                {selectedEncounter.allergyState === "unknown"
+                  ? t("unknownIncomplete", { ns: "doctor" })
+                  : t("noKnownAllergies", { ns: "doctor" })}
+              </Badge>
+            </div>
           </div>
         </Dialog>
       </section>

@@ -28,6 +28,7 @@ import { formatTime } from "@virelon/localization";
 import { BentoOverview, type BentoOrderSummary } from "../layout/BentoOverview";
 import { useQueueEvents } from "../../lib/useQueueEvents";
 import { useAdvanceOrderStep, useLabQueue } from "../../lib/queries/laboratory";
+import { useReleaseReport, useReports } from "../../lib/queries/reports";
 
 interface LabWorkspaceProps {
   facilityId: string;
@@ -66,9 +67,11 @@ export function LabWorkspace({
   trackStateLabels,
   onInspectOrder,
 }: LabWorkspaceProps) {
-  const { t, i18n } = useTranslation(["laboratory", "common"]);
+  const { t, i18n } = useTranslation(["laboratory", "reports", "common"]);
   const queueQuery = useLabQueue(facilityId);
   const advanceMutation = useAdvanceOrderStep(facilityId);
+  const reportsQuery = useReports(facilityId);
+  const releaseReportMutation = useReleaseReport(facilityId);
   useQueueEvents(facilityId, true);
 
   const [benchStep, setBenchStep] = useState<HandoffStep>("started");
@@ -284,6 +287,45 @@ export function LabWorkspace({
               )}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+
+      {/* PulseVault Reports Release Desk */}
+      <Card>
+        <CardHeader className="mb-3">
+          <CardTitle>{t("title", { ns: "reports" })}</CardTitle>
+          <CardDescription>{t("emergencyDisclaimer", { ns: "reports" })}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2.5">
+          {(reportsQuery.data?.items ?? []).map((rep) => (
+            <div
+              key={rep.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3"
+            >
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="text-sm font-semibold text-ink">{rep.testName}</span>
+                <span className="text-xs text-ink2">
+                  {rep.rows.map((r) => `${r.analyte}: ${r.value} ${r.unit}`).join(" · ")}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge
+                  status={rep.status}
+                  label={t(rep.status, { ns: "reports" })}
+                />
+                {rep.status === "verified" && (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    loading={releaseReportMutation.isPending}
+                    onClick={() => void releaseReportMutation.mutateAsync(rep.id)}
+                  >
+                    {t("releaseReport", { ns: "laboratory" })}
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>

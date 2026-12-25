@@ -515,7 +515,9 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                     onInspectOrder={(order) => setSelectedOrder(order)}
                   />
                 )}
-                {activeNav === "operations" && <OperationsWorkspace />}
+                {activeNav === "operations" && (
+                  <OperationsWorkspace facilityId={staffMember.facilityId} />
+                )}
 
                 {/* Session Summary Footer */}
                 <Card variant="subtle" padding="sm">

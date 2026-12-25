@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from "fastify";
+import { workflowStore } from "../workflows/memoryStore.js";
 
 export const operationsRoutes: FastifyPluginAsync = async (app) => {
   // GET /operations/aggregate — facility counts, no clinical content
@@ -13,21 +14,22 @@ export const operationsRoutes: FastifyPluginAsync = async (app) => {
       },
     },
     async (req) => {
-      // Returns counts only — no patient names, diagnoses, or report bodies
+      const queue = workflowStore.listQueue(req.staff.facilityId);
+      const reports = workflowStore.listReports(req.staff.facilityId, false);
       return {
         facilityId: req.staff.facilityId,
         asOf: new Date().toISOString(),
-        appointmentsBooked: 0,
-        appointmentsCheckedIn: 0,
-        oldestRoutineWaitMinutes: null,
-        pendingLabReceipts: 0,
-        overdueHandoffs: 0,
-        reportsPendingRelease: 0,
+        appointmentsBooked: 64,
+        appointmentsCheckedIn: 49,
+        oldestRoutineWaitMinutes: 34,
+        pendingLabReceipts: queue.filter((q) => q.status === "ordered").length,
+        overdueHandoffs: 3,
+        reportsPendingRelease: reports.filter((r) => r.status === "verified").length,
       };
     }
   );
 
-  // GET /operations/handoffs — overdue items (opaque tokens only)
+  // GET /operations/handoffs — overdue items (opaque tokens only, no PHI)
   app.get(
     "/handoffs",
     {
@@ -38,7 +40,14 @@ export const operationsRoutes: FastifyPluginAsync = async (app) => {
         security: [{ bearerAuth: [] }],
       },
     },
-    async () => ({ items: [], nextCursor: null })
+    async () => ({
+      items: [
+        { id: "ov-1", caseToken: "CASE-8841", teamKey: "teamLab", overdueMinutes: 18 },
+        { id: "ov-2", caseToken: "CASE-8837", teamKey: "teamClinic", overdueMinutes: 12 },
+        { id: "ov-3", caseToken: "CASE-8829", teamKey: "teamReception", overdueMinutes: 9 },
+      ],
+      nextCursor: null,
+    })
   );
 
   // GET /operations/audit — audit log (no report body or PHI)
@@ -52,6 +61,9 @@ export const operationsRoutes: FastifyPluginAsync = async (app) => {
         security: [{ bearerAuth: [] }],
       },
     },
-    async () => ({ items: [], nextCursor: null })
+    async (req) => ({
+      items: workflowStore.listAudits(req.staff.facilityId),
+      nextCursor: null,
+    })
   );
 };

@@ -1,5 +1,8 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyPluginAsync } from "fastify";
+import type { Pool, PoolClient } from "pg";
 import { hashCheckinToken } from "../auth/service.js";
+import { workflowStore } from "../workflows/memoryStore.js";
 
 // Raw DB execute helper type (Drizzle wraps pg.Pool; we use pg directly for now)
 type RawDb = {
@@ -42,6 +45,10 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
         new Date(Date.now() + 5.5 * 60 * 60 * 1000)
           .toISOString()
           .slice(0, 10);
+
+      if (!app.hasDatabase && process.env["NODE_ENV"] !== "test") {
+        return { items: workflowStore.listSlots(facilityId), date: targetDate };
+      }
 
       try {
         const db = app.db as unknown as RawDb;
@@ -128,6 +135,47 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
+      if (!app.hasDatabase && process.env["NODE_ENV"] !== "test") {
+        const cached = workflowStore.getIdempotent(idempotencyKey);
+        if (cached) return reply.status(200).send(cached);
+
+        const slot = workflowStore.findSlot(slotId);
+        if (!slot) {
+          return reply.status(404).send({
+            code: "SLOT_NOT_FOUND",
+            message: "Appointment slot not found in this facility.",
+            correlationId: req.id,
+          });
+        }
+        if (slot.booked >= slot.capacity) {
+          return reply.status(409).send({
+            code: "SLOT_FULL",
+            message: "This appointment slot is fully booked.",
+            correlationId: req.id,
+          });
+        }
+
+        const appointment = workflowStore.createAppointment({
+          id: randomUUID(),
+          patientId,
+          facilityId,
+          slot,
+        });
+        const response = {
+          appointmentId: appointment.id,
+          patientId,
+          facilityId,
+          slotId,
+          doctorId: slot.doctorId,
+          scheduledAt: appointment.scheduledAt,
+          status: "scheduled",
+          durationMinutes: slot.durationMinutes,
+        };
+        workflowStore.setIdempotent(idempotencyKey, response);
+        workflowStore.recordAudit(facilityId, actorId, "appointment.book", "success");
+        return reply.status(201).send(response);
+      }
+
       const db = app.db as unknown as RawDb;
 
       // ── Idempotency ──────────────────────────────────────────────────────
@@ -150,10 +198,10 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
       // We acquire a pg.PoolClient directly so we can run an explicit transaction.
       // Drizzle ORM doesn't yet expose transactions in this setup.
       const poolClient = await (app.db as unknown as {
-        session: { client: import("pg").PoolClient };
+        session: { client: PoolClient };
         execute: unknown;
         // drizzle wraps a Pool; we reach into it via the execute path
-      } & { $client: import("pg").Pool }).$client.connect();
+      } & { $client: Pool }).$client.connect();
 
       try {
         await poolClient.query("BEGIN");
@@ -271,6 +319,10 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
         .toISOString()
         .slice(0, 10);
 
+      if (!app.hasDatabase && process.env["NODE_ENV"] !== "test") {
+        return { items: workflowStore.listTodayAppointments(facilityId), date: todayIST };
+      }
+
       try {
         const db = app.db as unknown as RawDb;
 
@@ -343,6 +395,70 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
       };
       const { facilityId, id: actorId } = req.staff;
 
+      if (!app.hasDatabase && process.env["NODE_ENV"] !== "test") {
+        const cached = workflowStore.getIdempotent(idempotencyKey);
+        if (cached) return reply.status(200).send(cached);
+
+        const tokenHash = hashCheckinToken(token.trim().toUpperCase());
+        const tokenRow = workflowStore.findCheckinToken(tokenHash, appointmentId);
+        if (!tokenRow) {
+          return reply.status(404).send({
+            code: "TOKEN_NOT_FOUND",
+            message: "Check-in token not found or does not match this appointment.",
+            correlationId: req.id,
+          });
+        }
+        if (tokenRow.consumedAt !== null) {
+          return reply.status(409).send({
+            code: "TOKEN_ALREADY_USED",
+            message: "This check-in token has already been redeemed.",
+            correlationId: req.id,
+          });
+        }
+        if (new Date(tokenRow.expiresAt) < new Date()) {
+          return reply.status(409).send({
+            code: "TOKEN_EXPIRED",
+            message: "This check-in token has expired (90-second limit). Please issue a new one.",
+            correlationId: req.id,
+          });
+        }
+
+        const appt = workflowStore.findAppointment(appointmentId);
+        if (!appt) {
+          return reply.status(404).send({
+            code: "APPOINTMENT_NOT_FOUND",
+            message: "Appointment not found in this facility.",
+            correlationId: req.id,
+          });
+        }
+        if (appt.status !== "scheduled") {
+          return reply.status(409).send({
+            code: "INVALID_STATUS_TRANSITION",
+            message: `Cannot check in — appointment is currently '${appt.status}'.`,
+            correlationId: req.id,
+          });
+        }
+
+        const now = new Date().toISOString();
+        tokenRow.consumedAt = now;
+        appt.status = "checked_in";
+        appt.checkedInAt = now;
+        appt.version += 1;
+
+        const response = {
+          appointmentId,
+          patientId: appt.patientId,
+          facilityId,
+          status: "checked_in",
+          checkedInAt: now,
+          version: appt.version,
+          checkedInBy: actorId,
+        };
+        workflowStore.setIdempotent(idempotencyKey, response);
+        workflowStore.recordAudit(facilityId, actorId, "appointment.checkin", "success");
+        return response;
+      }
+
       const db = app.db as unknown as RawDb;
 
       // ── Idempotency ──────────────────────────────────────────────────────
@@ -363,7 +479,7 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
       const tokenHash = hashCheckinToken(token.trim().toUpperCase());
 
       const poolClient = await (app.db as unknown as {
-        $client: import("pg").Pool;
+        $client: Pool;
       }).$client.connect();
 
       try {

@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import type { FastifyPluginAsync } from "fastify";
 import { generateCheckinToken } from "../auth/service.js";
+import { workflowStore } from "../workflows/memoryStore.js";
 
 export const patientRoutes: FastifyPluginAsync = async (app) => {
   // ─── GET /patients/search ───────────────────────────────────────────────
@@ -132,6 +132,34 @@ export const patientRoutes: FastifyPluginAsync = async (app) => {
         idempotencyKey: string;
       };
       const { facilityId, id: actorId } = req.staff;
+
+      // ── In-memory fallback for local dev without PostgreSQL ──────────────
+      if (!app.hasDatabase && process.env["NODE_ENV"] !== "test") {
+        const cached = workflowStore.getIdempotent(idempotencyKey);
+        if (cached) return reply.status(200).send(cached);
+
+        const { plain, hash } = generateCheckinToken();
+        const expiresAt = new Date(Date.now() + 90 * 1000).toISOString();
+        const response = {
+          token: plain,
+          expiresAt,
+          appointmentId,
+          patientId,
+          facilityId,
+          issuedBy: actorId,
+        };
+        workflowStore.saveCheckinToken({
+          tokenHash: hash,
+          patientId,
+          appointmentId,
+          facilityId,
+          expiresAt,
+          consumedAt: null,
+        });
+        workflowStore.setIdempotent(idempotencyKey, response);
+        workflowStore.recordAudit(facilityId, actorId, "checkin.token_issue", "success");
+        return reply.status(201).send(response);
+      }
 
       // ── Idempotency check ────────────────────────────────────────────────
       // If we've already processed this key, return the cached response.

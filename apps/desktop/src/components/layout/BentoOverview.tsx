@@ -175,8 +175,8 @@ export function BentoOverview({
         closeCard();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [expandedCard]);
 
   const vtName = (id: BentoDetailId) =>

@@ -1,7 +1,26 @@
 import type { FastifyPluginAsync } from "fastify";
+import { workflowStore } from "../workflows/memoryStore.js";
 
 export const reportRoutes: FastifyPluginAsync = async (app) => {
-  // GET /reports/:id — get report (enforces release state and patient ownership)
+  // GET /reports — list reports (patient_assisted sees released only)
+  app.get(
+    "/",
+    {
+      preHandler: [app.requireRole("doctor", "laboratory", "patient_assisted")],
+      schema: {
+        tags: ["reports"],
+        summary: "List facility reports (released only for patient_assisted)",
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (req) => {
+      const releasedOnly = req.staff.role === "patient_assisted";
+      const items = workflowStore.listReports(req.staff.facilityId, releasedOnly);
+      return { items };
+    }
+  );
+
+  // GET /reports/:id — get report (enforces release state for patient_assisted)
   app.get(
     "/:id",
     {
@@ -10,14 +29,37 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         tags: ["reports"],
         summary: "Get a report (released reports only for patient_assisted role)",
         security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
       },
     },
-    async (_req, reply) => {
-      return reply.status(501).send({ code: "NOT_IMPLEMENTED", message: "WP8", correlationId: _req.id });
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({
+          code: "NOT_FOUND",
+          message: "Report not found.",
+          correlationId: req.id,
+        });
+      }
+
+      if (req.staff.role === "patient_assisted" && report.status !== "released") {
+        return reply.status(403).send({
+          code: "REPORT_NOT_RELEASED",
+          message: "This report has not been released yet.",
+          correlationId: req.id,
+        });
+      }
+
+      return { report };
     }
   );
 
-  // GET /reports/:id/download — authorized pre-signed URL for PDF
+  // GET /reports/:id/download — authorized temporary download metadata
   app.get(
     "/:id/download",
     {
@@ -26,10 +68,28 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         tags: ["reports"],
         summary: "Get a temporary authorized download URL for a report PDF",
         security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
       },
     },
-    async (_req, reply) => {
-      return reply.status(501).send({ code: "NOT_IMPLEMENTED", message: "WP8", correlationId: _req.id });
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Report not found.", correlationId: req.id });
+      }
+      if (req.staff.role === "patient_assisted" && report.status !== "released") {
+        return reply.status(403).send({ code: "REPORT_NOT_RELEASED", message: "Report not yet released.", correlationId: req.id });
+      }
+
+      return {
+        reportId: report.id,
+        downloadUrl: `/reports/${encodeURIComponent(report.id)}/pdf-synthetic`,
+        expiresAt: new Date(Date.now() + 120_000).toISOString(),
+      };
     }
   );
 
@@ -42,14 +102,37 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         tags: ["reports"],
         summary: "Release a verified report (makes it accessible to patient)",
         security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
       },
     },
-    async (_req, reply) => {
-      return reply.status(501).send({ code: "NOT_IMPLEMENTED", message: "WP8", correlationId: _req.id });
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Report not found.", correlationId: req.id });
+      }
+
+      if (report.status === "draft") {
+        return reply.status(409).send({
+          code: "REPORT_NOT_VERIFIED",
+          message: "Only verified reports can be released.",
+          correlationId: req.id,
+        });
+      }
+
+      report.status = "released";
+      report.releasedAt = report.releasedAt ?? new Date().toISOString();
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "report.release", "success");
+
+      return { report };
     }
   );
 
-  // POST /reports/:id/review — patient requests clinician review
+  // POST /reports/:id/review — patient or doctor requests clinician review
   app.post(
     "/:id/review",
     {
@@ -58,10 +141,30 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         tags: ["reports"],
         summary: "Request clinician review of a released report",
         security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
       },
     },
-    async (_req, reply) => {
-      return reply.status(501).send({ code: "NOT_IMPLEMENTED", message: "WP8", correlationId: _req.id });
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Report not found.", correlationId: req.id });
+      }
+      if (report.status !== "released") {
+        return reply.status(409).send({
+          code: "REPORT_NOT_RELEASED",
+          message: "Review can only be requested on released reports.",
+          correlationId: req.id,
+        });
+      }
+
+      report.reviewRequestedAt = new Date().toISOString();
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "report.review_request", "success");
+      return { report };
     }
   );
 };

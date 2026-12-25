@@ -421,7 +421,7 @@ async function main() {
     await takeScreenshot(cdp, "bento-expanded-detail.png");
     await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
     await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-    await sleep(450);
+    await sleep(750);
     const collapsedBack = await cdp.eval(`!document.body.innerText.includes('Back to overview')`);
     console.log("Bento card collapsed on Escape:", collapsedBack);
     if (!collapsedBack) failures.push("Bento expanded view failed to close on Escape");

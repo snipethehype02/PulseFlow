@@ -45,5 +45,7 @@
   "noSlotsAvailable": "इस तिथि के लिए कोई स्लॉट उपलब्ध नहीं है।",
   "bookingSuccess": "मुलाकात बुक हो गई",
   "patientSearchResults": "मरीज़ खोज परिणाम",
-  "dobLabel": "जन्म तिथि"
+  "dobLabel": "जन्म तिथि",
+  "selectDate": "मुलाकात की तिथि",
+  "searchInModal": "नाम या Nexus ID से मरीज़ फ़िल्टर करें…"
 }

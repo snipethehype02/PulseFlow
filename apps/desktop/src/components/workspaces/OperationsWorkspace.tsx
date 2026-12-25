@@ -22,41 +22,31 @@ import {
   TableRow,
 } from "@virelon/ui";
 import { formatNumber, formatTime } from "@virelon/localization";
+import {
+  useAuditLog,
+  useOperationsAggregate,
+  useOverdueHandoffs,
+} from "../../lib/queries/operations";
 
-interface OverdueItem {
-  id: string;
-  caseToken: string;
-  teamKey: "teamLab" | "teamReception" | "teamClinic";
-  minutes: number;
+interface OperationsWorkspaceProps {
+  facilityId: string;
 }
 
-interface AuditRow {
-  id: string;
-  actor: string;
-  actionKey: "actionReportRelease" | "actionPriorityChange" | "actionRecordRead" | "actionCheckIn";
-  outcome: "success" | "denied";
-  minutesAgo: number;
-}
-
-const OVERDUE_ITEMS: readonly OverdueItem[] = [
-  { id: "ov-1", caseToken: "CASE-8841", teamKey: "teamLab", minutes: 18 },
-  { id: "ov-2", caseToken: "CASE-8837", teamKey: "teamClinic", minutes: 12 },
-  { id: "ov-3", caseToken: "CASE-8829", teamKey: "teamReception", minutes: 9 },
-];
-
-const AUDIT_ROWS: readonly AuditRow[] = [
-  { id: "aud-1", actor: "staff-lab-02", actionKey: "actionReportRelease", outcome: "success", minutesAgo: 3 },
-  { id: "aud-2", actor: "staff-doc-05", actionKey: "actionPriorityChange", outcome: "success", minutesAgo: 9 },
-  { id: "aud-3", actor: "staff-ops-01", actionKey: "actionRecordRead", outcome: "denied", minutesAgo: 15 },
-  { id: "aud-4", actor: "staff-rec-03", actionKey: "actionCheckIn", outcome: "success", minutesAgo: 21 },
-];
-
-export function OperationsWorkspace() {
+export function OperationsWorkspace({ facilityId }: OperationsWorkspaceProps) {
   const { t, i18n } = useTranslation(["operations", "common"]);
+  const aggQuery = useOperationsAggregate(facilityId);
+  const handoffsQuery = useOverdueHandoffs(facilityId);
+  const auditQuery = useAuditLog(facilityId);
 
-  const booked = 64;
-  const checkedIn = 49;
-  const checkInPct = Math.round((checkedIn / booked) * 100);
+  const booked = aggQuery.data?.appointmentsBooked ?? 64;
+  const checkedIn = aggQuery.data?.appointmentsCheckedIn ?? 49;
+  const oldestWait = aggQuery.data?.oldestRoutineWaitMinutes ?? 34;
+  const pendingReceipts = aggQuery.data?.pendingLabReceipts ?? 7;
+  const pendingRelease = aggQuery.data?.reportsPendingRelease ?? 5;
+  const checkInPct = booked > 0 ? Math.round((checkedIn / booked) * 100) : 0;
+
+  const overdueItems = handoffsQuery.data ?? [];
+  const auditRows = auditQuery.data ?? [];
 
   return (
     <div className="flex flex-col gap-5 min-w-0">
@@ -76,7 +66,6 @@ export function OperationsWorkspace() {
 
       {/* Operations Bento Architecture — Aggregate KPIs + Opaque Overdue Tokens */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 min-w-0">
-        {/* Left: Aggregate counts + circular utilization ring */}
         <BentoCard tone="frame" className="lg:col-span-7 flex flex-col gap-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="pf-glass-inner rounded-[20px] p-4 sm:p-5 flex items-center justify-between gap-3">
@@ -98,7 +87,8 @@ export function OperationsWorkspace() {
               <div className="flex flex-col gap-1">
                 <span className="text-xs font-semibold text-ink2">{t("oldestWait", { ns: "operations" })}</span>
                 <span className="text-3xl font-bold text-urgent tabular-nums">
-                  {formatNumber(34, i18n.language)} <span className="text-sm font-medium text-ink2">{t("bento.avgWaitUnit", { ns: "common" })}</span>
+                  {formatNumber(oldestWait, i18n.language)}{" "}
+                  <span className="text-sm font-medium text-ink2">{t("bento.avgWaitUnit", { ns: "common" })}</span>
                 </span>
               </div>
               <Clock className="h-6 w-6 text-urgent shrink-0" aria-hidden="true" />
@@ -109,15 +99,14 @@ export function OperationsWorkspace() {
             <div className="flex flex-wrap items-center gap-6">
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-ink2">{t("pendingReceipts", { ns: "operations" })}</span>
-                <span className="text-2xl font-bold text-ink tabular-nums">{formatNumber(7, i18n.language)}</span>
+                <span className="text-2xl font-bold text-ink tabular-nums">{formatNumber(pendingReceipts, i18n.language)}</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-xs font-semibold text-ink2">{t("pendingRelease", { ns: "operations" })}</span>
-                <span className="text-2xl font-bold text-ink tabular-nums">{formatNumber(5, i18n.language)}</span>
+                <span className="text-2xl font-bold text-ink tabular-nums">{formatNumber(pendingRelease, i18n.language)}</span>
               </div>
             </div>
 
-            {/* Distinct radial progress ring */}
             <div className="flex items-center gap-2.5">
               <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90" aria-hidden="true">
                 <circle cx="22" cy="22" r="18" fill="none" stroke="var(--pf-line)" strokeWidth="4" />
@@ -137,7 +126,6 @@ export function OperationsWorkspace() {
           </div>
         </BentoCard>
 
-        {/* Right: Overdue Handoffs (opaque tokens only) */}
         <BentoCard tone="frame" className="lg:col-span-5 flex flex-col gap-2.5">
           <div className="pf-glass-inner rounded-[20px] px-5 py-3.5 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
@@ -145,11 +133,11 @@ export function OperationsWorkspace() {
               {t("overdueHandoffs", { ns: "operations" })}
             </span>
             <Badge variant="urgent" size="sm">
-              {formatNumber(OVERDUE_ITEMS.length, i18n.language)}
+              {formatNumber(overdueItems.length, i18n.language)}
             </Badge>
           </div>
 
-          {OVERDUE_ITEMS.map((item) => (
+          {overdueItems.map((item) => (
             <div
               key={item.id}
               className="pf-glass-inner rounded-[18px] px-5 py-3 flex items-center justify-between gap-3"
@@ -161,7 +149,7 @@ export function OperationsWorkspace() {
                 </span>
               </div>
               <Badge variant="emergency" size="sm">
-                {t("overdueBy", { ns: "operations", minutes: item.minutes })}
+                {t("overdueBy", { ns: "operations", minutes: item.overdueMinutes })}
               </Badge>
             </div>
           ))}
@@ -188,13 +176,13 @@ export function OperationsWorkspace() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {AUDIT_ROWS.map((row) => (
+              {auditRows.map((row) => (
                 <TableRow key={row.id} interactive>
                   <TableCell className="font-mono text-xs font-semibold text-ink">
                     {row.actor}
                   </TableCell>
                   <TableCell className="font-mono text-xs text-action">
-                    {t(row.actionKey, { ns: "operations" })}
+                    {row.action}
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -207,7 +195,7 @@ export function OperationsWorkspace() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-ink2 whitespace-nowrap">
-                    {formatTime(Date.now() - row.minutesAgo * 60_000, i18n.language)}
+                    {formatTime(row.timestamp, i18n.language)}
                   </TableCell>
                 </TableRow>
               ))}

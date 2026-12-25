@@ -6,6 +6,7 @@ import type { FastifyPluginAsync } from "fastify";
 declare module "fastify" {
   interface FastifyInstance {
     db: ReturnType<typeof drizzle>;
+    hasDatabase: boolean;
   }
 }
 
@@ -31,6 +32,7 @@ const dbPlugin: FastifyPluginAsync = fp(async (app) => {
       },
     };
     app.decorate("db", stubDb as unknown as ReturnType<typeof drizzle>);
+    app.decorate("hasDatabase", false);
     return;
   }
 
@@ -54,6 +56,7 @@ const dbPlugin: FastifyPluginAsync = fp(async (app) => {
   const db = drizzle(pool);
 
   app.decorate("db", db);
+  app.decorate("hasDatabase", true);
 
   app.addHook("onClose", async () => {
     await pool.end();
