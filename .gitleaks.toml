@@ -1,0 +1,12 @@
+title = "Virelon Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder examples, ephemeral CI test DB credentials, and local dev docker-compose defaults"
+paths = [
+  '''apps/api/\.env\.example''',
+  '''infra/containers/docker-compose\.dev\.yml''',
+  '''\.github/workflows/ci\.yml''',
+]

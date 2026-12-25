@@ -9,7 +9,7 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
-    "test": "vitest run"
+    "test": "vitest run --root ../.. tests/api"
   },
   "dependencies": {
     "@fastify/cors": "^9.0.1",

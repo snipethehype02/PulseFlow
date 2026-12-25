@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import fp from "fastify-plugin";
 import jwt from "@fastify/jwt";
 import type { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
@@ -13,13 +14,25 @@ declare module "fastify" {
   }
 }
 
+function resolveJwtPublicKey(): string {
+  const configured = process.env["KEYCLOAK_PUBLIC_KEY"];
+  if (configured && configured.trim().length > 0) {
+    return configured;
+  }
+  if (process.env["NODE_ENV"] === "production") {
+    throw new Error("KEYCLOAK_PUBLIC_KEY is required in production");
+  }
+  // Ephemeral per-process fallback for local development and tests — no hardcoded secret
+  return randomBytes(32).toString("hex");
+}
+
 const authPlugin: FastifyPluginAsync = fp(async (app) => {
   // JWT verification using OIDC public key from Keycloak
   await app.register(jwt, {
     secret: {
       private: "",
       // In production, fetch the JWKS from Keycloak and verify RS256
-      public: process.env["KEYCLOAK_PUBLIC_KEY"] ?? "dev-secret-replace-in-production",
+      public: resolveJwtPublicKey(),
     },
     verify: {
       algorithms: ["HS256"], // Switch to RS256 with JWKS in production

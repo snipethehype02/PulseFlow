@@ -20,9 +20,10 @@ export interface AdapterConfig {
 
 export function loadAdapterConfig(): AdapterConfig {
   const engine = (process.env["HOSPITAL_DB_ENGINE"] ?? "synthetic") as AdapterConfig["engine"];
+  const connectionString = process.env["HOSPITAL_DB_URL"];
   return {
     engine,
-    connectionString: process.env["HOSPITAL_DB_URL"],
+    ...(connectionString !== undefined ? { connectionString } : {}),
     staleTtlSeconds: parseInt(process.env["HOSPITAL_STALE_TTL_SECONDS"] ?? "60", 10),
     timeoutMs: parseInt(process.env["HOSPITAL_DB_TIMEOUT_MS"] ?? "5000", 10),
   };

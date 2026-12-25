@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Activity,
   BarChart3,
   Building2,
   ChevronLeft,
@@ -48,7 +47,6 @@ import {
 import {
   SUPPORTED_LOCALES,
   LOCALE_META,
-  formatNumber,
   formatTime,
 } from "@virelon/localization";
 import {
@@ -183,13 +181,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
   }
 
   const formattedLastSync = formatTime(lastSyncedAt, i18n.language);
-
-  const summaryCounts = {
-    active: SYNTHETIC_ORDERS.filter((o) => o.status !== "released").length,
-    emergency: SYNTHETIC_ORDERS.filter((o) => o.priority === "emergency").length,
-    urgent: SYNTHETIC_ORDERS.filter((o) => o.priority === "urgent").length,
-    released: SYNTHETIC_ORDERS.filter((o) => o.status === "released").length,
-  };
 
   const roleHeading =
     activeNav === "components"
