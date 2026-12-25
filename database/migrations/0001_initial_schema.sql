@@ -218,7 +218,7 @@ CREATE INDEX idx_outbox_unprocessed ON outbox_events(created_at) WHERE processed
 
 -- ─── Audit events (append-only, no PHI) ──────────────────────────────────────
 CREATE TABLE audit_events (
-  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id             UUID NOT NULL DEFAULT gen_random_uuid(),
   correlation_id TEXT NOT NULL,
   actor_id       UUID NOT NULL,
   actor_role     TEXT NOT NULL,
@@ -227,7 +227,8 @@ CREATE TABLE audit_events (
   object_type    TEXT NOT NULL,
   object_id      UUID NOT NULL,
   outcome        TEXT NOT NULL CHECK (outcome IN ('success','failure','denied')),
-  timestamp      TIMESTAMPTZ NOT NULL DEFAULT now()
+  timestamp      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (id, timestamp)
   -- No patient name, no report body, no PDF bytes, no tokens in this table
 ) PARTITION BY RANGE (timestamp);
 
