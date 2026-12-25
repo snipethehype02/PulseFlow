@@ -17,5 +17,20 @@
   "unassigned": "Not assigned to this patient",
   "staleBrief": "Brief may be outdated — refresh to continue",
   "waitingForLab": "Waiting for lab",
-  "reviewInbox": "Review inbox"
+  "reviewInbox": "Review inbox",
+  "avgConsult": "Avg. consult duration",
+  "consultCadence": "Consultation cadence",
+  "assignedCount": "Assigned today",
+  "openBrief": "Open brief",
+  "colEncounter": "Encounter",
+  "colPatient": "Patient",
+  "colAllergy": "Allergy record",
+  "colStage": "Stage",
+  "colAction": "Action",
+  "reasonChest": "Follow-up cardiac review",
+  "reasonMetabolic": "Glycaemic check & HbA1c",
+  "reasonPostOp": "Post-op wound check",
+  "reasonResp": "Seasonal cough assessment",
+  "briefTitle": "Assigned Encounter Brief",
+  "briefNotePlaceholder": "Add synthetic clinical note…"
 }

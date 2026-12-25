@@ -15,5 +15,14 @@
   "actor": "Actor",
   "action": "Action",
   "outcome": "Outcome",
-  "timestamp": "Time"
+  "timestamp": "Time",
+  "teamLab": "Lab Bench 2",
+  "teamReception": "Front Desk",
+  "teamClinic": "Clinic B",
+  "outcomeSuccess": "Success",
+  "outcomeDenied": "Denied",
+  "actionReportRelease": "report.release",
+  "actionPriorityChange": "order.priority_change",
+  "actionRecordRead": "patient.brief_denied",
+  "actionCheckIn": "appointment.checkin"
 }

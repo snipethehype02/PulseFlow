@@ -211,8 +211,8 @@
     "sampleDialogBody": "Use Tab and Shift + Tab to verify focus stays inside this dialog, or press Escape to close and return focus to the button."
   },
   "bento": {
-    "greetingHello": "Hello,",
-    "greetingSuffix": "ready for shift",
+    "greetingHello": "Welcome,",
+    "greetingSuffix": "Shift queue and bench status",
     "shiftBadge": "Active shift",
     "nextSlotTag": "Next handoff block",
     "nextSlotDoctor": "Dr. Synthetic Rao",

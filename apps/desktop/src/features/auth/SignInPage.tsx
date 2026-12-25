@@ -7,11 +7,8 @@ import {
   ClipboardCheck,
   FlaskConical,
   Globe,
-  Languages,
   Lock,
-  ShieldCheck,
   Stethoscope,
-  Workflow,
 } from "lucide-react";
 import {
   Badge,
@@ -35,6 +32,7 @@ import {
 } from "../../lib/sessionStore";
 import { VirelonMark } from "../../components/brand/VirelonMark";
 import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
+import { runSharedTransition } from "../../lib/viewTransition";
 import type { AppTheme } from "../../app/App";
 
 interface SignInPageProps {
@@ -72,10 +70,12 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
       preferredLocale: normalizeLocale(i18n.language),
       mfaEnabled: false,
     };
-    setSession({
-      staffMember: mockMember,
-      expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-    });
+    runSharedTransition(() =>
+      setSession({
+        staffMember: mockMember,
+        expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+      })
+    );
   }
 
   function handleSsoSubmit(event: FormEvent) {
@@ -165,55 +165,53 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
                 {t("appTagline")}
               </p>
 
-              <div className="flex flex-col gap-3.5 pt-2">
-                <div className="flex items-start gap-3">
+              {/* Migaru-inspired unified chronological handoff timeline */}
+              <div className="relative flex flex-col gap-3 pt-2 pl-4 before:absolute before:left-[17px] before:top-5 before:bottom-5 before:w-px before:bg-line">
+                <div className="relative flex items-start gap-3">
                   <span
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line"
+                    className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line"
                     style={{ backgroundColor: "var(--pf-action-soft)", color: "var(--pf-action)" }}
                   >
-                    <Workflow className="h-5 w-5" aria-hidden="true" />
+                    <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-ink">
-                      {t("auth.featureTrack")}
-                    </h2>
-                    <p className="text-sm text-ink2 leading-relaxed">
-                      {t("auth.featureTrackDesc")}
-                    </p>
+                  <div className="flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <h2 className="text-sm font-semibold text-ink">{t("roles.reception")}</h2>
+                      <Badge variant="action" size="sm">{t("status.checked_in")}</Badge>
+                    </div>
+                    <p className="text-xs text-ink2 leading-relaxed mt-0.5">{t("roleDescriptions.reception")}</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
+                <div className="relative flex items-start gap-3">
                   <span
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line"
+                    className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line"
                     style={{ backgroundColor: "var(--pf-action-soft)", color: "var(--pf-action)" }}
                   >
-                    <Languages className="h-5 w-5" aria-hidden="true" />
+                    <FlaskConical className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-ink">
-                      {t("auth.featureLanguages")}
-                    </h2>
-                    <p className="text-sm text-ink2 leading-relaxed">
-                      {t("auth.featureLanguagesDesc")}
-                    </p>
+                  <div className="flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <h2 className="text-sm font-semibold text-ink">{t("roles.laboratory")}</h2>
+                      <Badge variant="urgent" size="sm">{t("status.started")}</Badge>
+                    </div>
+                    <p className="text-xs text-ink2 leading-relaxed mt-0.5">{t("roleDescriptions.laboratory")}</p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3">
+                <div className="relative flex items-start gap-3">
                   <span
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line"
+                    className="relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line"
                     style={{ backgroundColor: "var(--pf-action-soft)", color: "var(--pf-action)" }}
                   >
-                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                    <Stethoscope className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-semibold text-ink">
-                      {t("auth.featureThemes")}
-                    </h2>
-                    <p className="text-sm text-ink2 leading-relaxed">
-                      {t("auth.featureThemesDesc")}
-                    </p>
+                  <div className="flex-1 rounded-xl border border-line bg-surface px-3.5 py-2.5 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <h2 className="text-sm font-semibold text-ink">{t("roles.doctor")}</h2>
+                      <Badge variant="success" size="sm">{t("status.verified")}</Badge>
+                    </div>
+                    <p className="text-xs text-ink2 leading-relaxed mt-0.5">{t("roleDescriptions.doctor")}</p>
                   </div>
                 </div>
               </div>

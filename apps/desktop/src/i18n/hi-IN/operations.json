@@ -15,5 +15,14 @@
   "actor": "व्यक्ति",
   "action": "क्रिया",
   "outcome": "परिणाम",
-  "timestamp": "समय"
+  "timestamp": "समय",
+  "teamLab": "लैब बेंच 2",
+  "teamReception": "फ्रंट डेस्क",
+  "teamClinic": "क्लिनिक B",
+  "outcomeSuccess": "सफल",
+  "outcomeDenied": "अस्वीकृत",
+  "actionReportRelease": "report.release",
+  "actionPriorityChange": "order.priority_change",
+  "actionRecordRead": "patient.brief_denied",
+  "actionCheckIn": "appointment.checkin"
 }

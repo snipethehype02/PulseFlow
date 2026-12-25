@@ -510,8 +510,26 @@
 }
 
 ::view-transition-group(*) {
-  animation-duration: 380ms;
+  animation-duration: 360ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(pf-workspace) {
+  animation: pfWorkspaceOut 190ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+::view-transition-new(pf-workspace) {
+  animation: pfWorkspaceIn 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pfWorkspaceOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to   { opacity: 0; transform: translateY(-4px) scale(0.992); }
+}
+
+@keyframes pfWorkspaceIn {
+  from { opacity: 0; transform: translateY(6px) scale(0.992); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes pfDetailEnter {

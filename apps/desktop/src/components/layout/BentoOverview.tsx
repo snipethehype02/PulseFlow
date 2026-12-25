@@ -563,7 +563,7 @@ export function BentoOverview({
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight break-words">
               {t("bento.greetingHello")}
               <br />
-              {roleLabel}!
+              {roleLabel}
             </h2>
             <p className="text-sm font-medium text-white/85 mt-1">
               {t("bento.greetingSuffix")}

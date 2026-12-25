@@ -17,5 +17,20 @@
   "unassigned": "આ દર્દીને સોંપેલ નથી",
   "staleBrief": "બ્રીફ જૂની હોઈ શકે — ચાલુ રાખવા રિફ્રેશ કરો",
   "waitingForLab": "લેબની રાહ જોવાય છે",
-  "reviewInbox": "સમીક્ષા ઇનબૉક્સ"
+  "reviewInbox": "સમીક્ષા ઇનબૉક્સ",
+  "avgConsult": "સરેરાશ પરામર્શ સમય",
+  "consultCadence": "પરામર્શ ગતિ",
+  "assignedCount": "આજે સોંપેલ",
+  "openBrief": "બ્રીફ ખોલો",
+  "colEncounter": "એન્કાઉન્ટર",
+  "colPatient": "દર્દી",
+  "colAllergy": "એલર્જી નોંધ",
+  "colStage": "તબક્કો",
+  "colAction": "ક્રિયા",
+  "reasonChest": "ફોલો-અપ કાર્ડિયાક સમીક્ષા",
+  "reasonMetabolic": "ગ્લાયકેમિક અને HbA1c તપાસ",
+  "reasonPostOp": "સર્જરી પછીની તપાસ",
+  "reasonResp": "મોસમી ઉધરસ મૂલ્યાંકન",
+  "briefTitle": "સોંપેલ એન્કાઉન્ટર સારાંશ",
+  "briefNotePlaceholder": "કૃત્રિમ ક્લિનિકલ નોંધ ઉમેરો…"
 }

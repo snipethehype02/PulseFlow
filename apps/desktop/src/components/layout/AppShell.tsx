@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
@@ -7,14 +7,12 @@ import {
   ChevronRight,
   ClipboardCheck,
   Clock,
-  Eye,
   FlaskConical,
   Globe,
   HelpCircle,
   Layers,
   LogOut,
   RefreshCw,
-  Search,
   Stethoscope,
   Wifi,
   WifiOff,
@@ -23,26 +21,13 @@ import {
   Badge,
   Button,
   Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Dialog,
-  Input,
   PriorityBadge,
   StatusBadge,
   StatusTrack,
-  Table,
-  TableBody,
-  TableCell,
-  TableEmpty,
-  TableHead,
-  TableHeader,
-  TableRow,
   cn,
   type HandoffStatus,
   type PriorityLevel,
-  type SortDirection,
 } from "@virelon/ui";
 import {
   SUPPORTED_LOCALES,
@@ -61,7 +46,12 @@ import {
 } from "../../lib/connectionStore";
 import { VirelonMark } from "../brand/VirelonMark";
 import { ThemeSwitcher } from "../ui/ThemeSwitcher";
-import { BentoOverview } from "./BentoOverview";
+import { runSharedTransition } from "../../lib/viewTransition";
+import { type BentoOrderSummary } from "./BentoOverview";
+import { ReceptionWorkspace } from "../workspaces/ReceptionWorkspace";
+import { DoctorWorkspace } from "../workspaces/DoctorWorkspace";
+import { LabWorkspace } from "../workspaces/LabWorkspace";
+import { OperationsWorkspace } from "../workspaces/OperationsWorkspace";
 import { ComponentShowcase } from "./ComponentShowcase";
 import type { AppTheme } from "../../app/App";
 
@@ -90,12 +80,6 @@ const SYNTHETIC_ORDERS: readonly SyntheticOrder[] = [
   { id: "ord-6", token: "T-0425", testKey: "crp", priority: "normal", status: "ordered", updatedMinutesAgo: 38 },
 ] as const;
 
-const PRIORITY_RANK: Record<PriorityLevel, number> = {
-  emergency: 0,
-  urgent: 1,
-  normal: 2,
-};
-
 export function AppShell({ theme, onThemeChange }: AppShellProps) {
   const { t, i18n } = useTranslation();
   const { session, facilityKey, setFacilityKey, clearSession } = useSessionStore();
@@ -115,10 +99,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
   const [activeNav, setActiveNav] = useState<NavKey>(initialNav);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortKey, setSortKey] = useState<"priority" | "updated">("priority");
-  const [sortDir, setSortDir] = useState<SortDirection>("asc");
-  const [selectedOrder, setSelectedOrder] = useState<SyntheticOrder | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<BentoOrderSummary | null>(null);
 
   if (!session) return null;
 
@@ -152,33 +133,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
     current: t("trackState.current"),
     pending: t("trackState.pending"),
   };
-
-  const filteredOrders = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const matches = SYNTHETIC_ORDERS.filter((order) => {
-      if (!query) return true;
-      const testName = t(`shell.tests.${order.testKey}`).toLowerCase();
-      return order.token.toLowerCase().includes(query) || testName.includes(query);
-    });
-
-    return [...matches].sort((a, b) => {
-      const factor = sortDir === "desc" ? -1 : 1;
-      if (sortKey === "priority") {
-        const diff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-        return (diff !== 0 ? diff : a.updatedMinutesAgo - b.updatedMinutesAgo) * factor;
-      }
-      return (a.updatedMinutesAgo - b.updatedMinutesAgo) * factor;
-    });
-  }, [searchQuery, sortKey, sortDir, t]);
-
-  function toggleSort(key: "priority" | "updated") {
-    if (sortKey === key) {
-      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortKey(key);
-      setSortDir("asc");
-    }
-  }
 
   const formattedLastSync = formatTime(lastSyncedAt, i18n.language);
 
@@ -242,7 +196,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
 
       {/* ─── Top Bar ──────────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pf-glass-chrome px-4 py-2.5 shrink-0">
-        {/* Left: Brand + active user/role */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
             <VirelonMark size={30} />
@@ -263,9 +216,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
           </div>
         </div>
 
-        {/* Right: Facility, Language, Theme, Connection indicator */}
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {/* Facility switcher */}
           <label className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 min-h-[40px] text-sm text-ink hover:border-action focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
             <Building2 className="h-4 w-4 shrink-0 text-ink2" aria-hidden="true" />
             <span className="sr-only">{t("selectFacility")}</span>
@@ -283,7 +234,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             </select>
           </label>
 
-          {/* Language switcher */}
           <label className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 min-h-[40px] text-sm text-ink hover:border-action focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
             <Globe className="h-4 w-4 shrink-0 text-ink2" aria-hidden="true" />
             <span className="sr-only">{t("selectLanguage")}</span>
@@ -301,10 +251,8 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             </select>
           </label>
 
-          {/* Theme switcher with dynamic color swatches */}
           <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
 
-          {/* Live status pill */}
           <Badge
             variant={
               connectionState === "offline"
@@ -382,9 +330,8 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
         </div>
       )}
 
-      {/* ─── Body: Nav Rail + Main Content ────────────────────────────────── */}
+      {/* ─── Body: Nav Rail + Role Workspace ──────────────────────────────── */}
       <div className="flex flex-1 flex-col md:flex-row min-h-0 min-w-0">
-        {/* Left Navigation Rail */}
         <nav
           aria-label={t("primaryNavigation")}
           className={cn(
@@ -393,7 +340,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             navCollapsed ? "md:w-[72px]" : "md:w-[216px]"
           )}
         >
-          {/* Collapse toggle (desktop rail) */}
           <div className="hidden md:flex items-center justify-end px-2.5 pt-2.5 pb-1">
             <button
               type="button"
@@ -415,7 +361,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             </button>
           </div>
 
-          {/* Nav items */}
           <div className="flex flex-1 flex-row md:flex-col flex-wrap md:flex-nowrap gap-1 p-2 min-w-0">
             {navItems.map(({ key, label, Icon }) => {
               const isActive = activeNav === key;
@@ -423,12 +368,12 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setActiveNav(key)}
+                  onClick={() => runSharedTransition(() => setActiveNav(key))}
                   aria-current={isActive ? "page" : undefined}
                   aria-label={navCollapsed ? label : undefined}
                   title={navCollapsed ? label : undefined}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-md min-h-[42px] px-3 py-2 text-sm font-medium",
+                    "relative flex items-center gap-2.5 rounded-md min-h-[42px] px-3 py-2 text-sm font-medium",
                     "transition-colors duration-150 motion-reduce:transition-none",
                     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                     navCollapsed ? "md:justify-center md:px-2" : "md:w-full text-left",
@@ -442,17 +387,13 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                           backgroundColor: "var(--pf-action-soft)",
                           color: "var(--pf-action)",
                           borderColor: "var(--pf-action-border, var(--pf-line))",
+                          viewTransitionName: "pf-nav-pill",
                         }
                       : undefined
                   }
                 >
                   <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <span
-                    className={cn(
-                      "break-words leading-snug",
-                      navCollapsed && "md:sr-only"
-                    )}
-                  >
+                  <span className={cn("break-words leading-snug", navCollapsed && "md:sr-only")}>
                     {label}
                   </span>
                 </button>
@@ -460,7 +401,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
             })}
           </div>
 
-          {/* Bottom actions: Help & Sign out */}
           <div className="flex flex-row md:flex-col gap-1 border-l md:border-l-0 md:border-t border-line p-2 shrink-0">
             <button
               type="button"
@@ -482,7 +422,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
 
             <button
               type="button"
-              onClick={clearSession}
+              onClick={() => runSharedTransition(() => clearSession())}
               aria-label={navCollapsed ? t("signOut") : undefined}
               title={navCollapsed ? t("signOut") : undefined}
               className={cn(
@@ -500,18 +440,20 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
           </div>
         </nav>
 
-        {/* Main Workspace */}
         <main
           id="main-content"
           tabIndex={-1}
           className="flex-1 p-4 sm:p-6 min-w-0 focus:outline-none"
         >
-          <div className="mx-auto max-w-6xl flex flex-col gap-5 min-w-0">
+          <div
+            className="mx-auto max-w-6xl flex flex-col gap-5 min-w-0"
+            style={{ viewTransitionName: "pf-workspace" }}
+          >
             {activeNav === "components" ? (
               <ComponentShowcase />
             ) : (
               <>
-                {/* Header & Connection Preview Controls */}
+                {/* Workspace Header & Connection Preview Controls */}
                 <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
                   <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -527,7 +469,6 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                     </p>
                   </div>
 
-                  {/* Connection banner preview toggle */}
                   <div
                     className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-1.5"
                     role="group"
@@ -554,129 +495,22 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                   </div>
                 </div>
 
-                {/* Signature Bento Grid with Glassmorphism, 3D tilt & Shared-Element View Transitions */}
-                <BentoOverview
-                  roleLabel={roleHeading}
-                  facilityLabel={t(`facilities.${facilityKey}`)}
-                  orders={SYNTHETIC_ORDERS}
-                  statusLabels={statusLabels}
-                  trackStateLabels={trackStateLabels}
-                  onInspectOrder={(order) => setSelectedOrder(order)}
-                />
+                {/* Role-Specific Architecture */}
+                {activeNav === "reception" && <ReceptionWorkspace />}
+                {activeNav === "doctor" && <DoctorWorkspace />}
+                {activeNav === "laboratory" && (
+                  <LabWorkspace
+                    roleHeading={roleHeading}
+                    facilityLabel={t(`facilities.${facilityKey}`)}
+                    orders={SYNTHETIC_ORDERS}
+                    statusLabels={statusLabels}
+                    trackStateLabels={trackStateLabels}
+                    onInspectOrder={(order) => setSelectedOrder(order)}
+                  />
+                )}
+                {activeNav === "operations" && <OperationsWorkspace />}
 
-                {/* Handoff Queue Table Card */}
-                <Card>
-                  <CardHeader className="mb-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <CardTitle>{t("shell.recentHandoffs")}</CardTitle>
-                      <CardDescription>{t("shell.workspaceHint")}</CardDescription>
-                    </div>
-                    <div className="w-full sm:w-72 shrink-0">
-                      <Input
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={t("shell.filterPlaceholder")}
-                        aria-label={t("search")}
-                        leftIcon={<Search className="h-4 w-4" />}
-                      />
-                    </div>
-                  </div>
-                  </CardHeader>
-
-                  <CardContent>
-                    <Table regionLabel={t("shell.tableLabel")}>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t("shell.colToken")}</TableHead>
-                          <TableHead>{t("shell.colTest")}</TableHead>
-                          <TableHead
-                            sortable
-                            sortDirection={sortKey === "priority" ? sortDir : null}
-                            onSort={() => toggleSort("priority")}
-                          >
-                            {t("shell.colPriority")}
-                          </TableHead>
-                          <TableHead>{t("shell.colStatus")}</TableHead>
-                          <TableHead className="min-w-[260px]">{t("shell.colTrack")}</TableHead>
-                          <TableHead
-                            sortable
-                            sortDirection={sortKey === "updated" ? sortDir : null}
-                            onSort={() => toggleSort("updated")}
-                          >
-                            {t("shell.colUpdated")}
-                          </TableHead>
-                          <TableHead>{t("shell.colAction")}</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredOrders.length === 0 ? (
-                          <TableEmpty
-                            colSpan={7}
-                            icon={<Search className="h-6 w-6" />}
-                            title={t("noResults")}
-                            description={t("noResultsHint")}
-                            action={
-                              <Button variant="outline" size="sm" onClick={() => setSearchQuery("")}>
-                                {t("cancel")}
-                              </Button>
-                            }
-                          />
-                        ) : (
-                          filteredOrders.map((order) => (
-                            <TableRow key={order.id} interactive>
-                              <TableCell className="font-semibold whitespace-nowrap">
-                                {order.token}
-                              </TableCell>
-                              <TableCell className="font-medium">
-                                {t(`shell.tests.${order.testKey}`)}
-                              </TableCell>
-                              <TableCell>
-                                <PriorityBadge
-                                  priority={order.priority}
-                                  label={t(`priority.${order.priority}`)}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <StatusBadge
-                                  status={order.status}
-                                  label={statusLabels[order.status]}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                <StatusTrack
-                                  currentStatus={order.status}
-                                  labels={statusLabels}
-                                  ariaLabel={t("trackState.ariaLabel")}
-                                  stateLabels={trackStateLabels}
-                                  variant="compact"
-                                />
-                              </TableCell>
-                              <TableCell className="text-ink2 whitespace-nowrap">
-                                {formatTime(
-                                  Date.now() - order.updatedMinutesAgo * 60_000,
-                                  i18n.language
-                                )}
-                              </TableCell>
-                              <TableCell>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  leftIcon={<Eye className="h-4 w-4" />}
-                                  onClick={() => setSelectedOrder(order)}
-                                >
-                                  {t("shell.viewTrack")}
-                                </Button>
-                              </TableCell>
-                            </TableRow>
-                          ))
-                        )}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-
-                {/* Session Summary Card */}
+                {/* Session Summary Footer */}
                 <Card variant="subtle" padding="sm">
                   <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink2">

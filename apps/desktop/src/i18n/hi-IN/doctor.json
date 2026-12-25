@@ -17,5 +17,20 @@
   "unassigned": "इस मरीज़ को सौंपा नहीं गया",
   "staleBrief": "ब्रीफ पुरानी हो सकती है — जारी रखने के लिए रिफ्रेश करें",
   "waitingForLab": "लैब का इंतज़ार है",
-  "reviewInbox": "समीक्षा इनबॉक्स"
+  "reviewInbox": "समीक्षा इनबॉक्स",
+  "avgConsult": "औसत परामर्श समय",
+  "consultCadence": "परामर्श गति",
+  "assignedCount": "आज सौंपे गए",
+  "openBrief": "ब्रीफ खोलें",
+  "colEncounter": "एनकाउंटर",
+  "colPatient": "मरीज़",
+  "colAllergy": "एलर्जी रिकॉर्ड",
+  "colStage": "चरण",
+  "colAction": "कार्रवाई",
+  "reasonChest": "फॉलो-अप कार्डियक समीक्षा",
+  "reasonMetabolic": "ग्लाइसेमिक व HbA1c जाँच",
+  "reasonPostOp": "सर्जरी के बाद की जाँच",
+  "reasonResp": "मौसमी खाँसी मूल्यांकन",
+  "briefTitle": "सौंपा गया एनकाउंटर विवरण",
+  "briefNotePlaceholder": "कृत्रिम नैदानिक नोट जोड़ें…"
 }

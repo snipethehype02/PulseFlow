@@ -211,8 +211,8 @@
     "sampleDialogBody": "फ़ोकस इस डायलॉग के भीतर रहता है यह जाँचने के लिए Tab और Shift + Tab का उपयोग करें, या बंद करने के लिए Escape दबाएं।"
   },
   "bento": {
-    "greetingHello": "नमस्ते,",
-    "greetingSuffix": "शिफ्ट के लिए तैयार",
+    "greetingHello": "स्वागत है,",
+    "greetingSuffix": "शिफ्ट कतार और बेंच स्थिति",
     "shiftBadge": "सक्रिय शिफ्ट",
     "nextSlotTag": "अगला हैंडऑफ ब्लॉक",
     "nextSlotDoctor": "डॉ. कृत्रिम राव",
