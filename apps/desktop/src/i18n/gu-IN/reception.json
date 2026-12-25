@@ -36,5 +36,14 @@
   "patientAliasB": "કૃત્રિમ દર્દી B",
   "patientAliasC": "કૃત્રિમ દર્દી C",
   "patientAliasD": "કૃત્રિમ દર્દી D",
-  "patientAliasE": "કૃત્રિમ દર્દી E"
+  "patientAliasE": "કૃત્રિમ દર્દી E",
+  "redeemCode": "ચેક-ઇન કોડ રિડીમ કરો",
+  "redeemPlaceholder": "CHK-XXXX દાખલ કરો",
+  "selectPatient": "દર્દી પસંદ કરો",
+  "selectSlot": "સમય સ્લોટ પસંદ કરો",
+  "availableSlotsCount": "{{count}} ઉપલબ્ધ",
+  "noSlotsAvailable": "આ તારીખ માટે કોઈ સ્લોટ ઉપલબ્ધ નથી.",
+  "bookingSuccess": "મુલાકાત બુક થઈ ગઈ",
+  "patientSearchResults": "દર્દી શોધ પરિણામો",
+  "dobLabel": "જન્મ તારીખ"
 }

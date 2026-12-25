@@ -46,6 +46,7 @@ import {
 } from "../../lib/connectionStore";
 import { VirelonMark } from "../brand/VirelonMark";
 import { ThemeSwitcher } from "../ui/ThemeSwitcher";
+import { useAuth } from "../../lib/useAuth";
 import { runSharedTransition } from "../../lib/viewTransition";
 import { type BentoOrderSummary } from "./BentoOverview";
 import { ReceptionWorkspace } from "../workspaces/ReceptionWorkspace";
@@ -82,7 +83,8 @@ const SYNTHETIC_ORDERS: readonly SyntheticOrder[] = [
 
 export function AppShell({ theme, onThemeChange }: AppShellProps) {
   const { t, i18n } = useTranslation();
-  const { session, facilityKey, setFacilityKey, clearSession } = useSessionStore();
+  const { session, facilityKey, setFacilityKey } = useSessionStore();
+  const { signOut } = useAuth();
   const {
     browserOnline,
     lastSyncedAt,
@@ -422,7 +424,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
 
             <button
               type="button"
-              onClick={() => runSharedTransition(() => clearSession())}
+              onClick={() => runSharedTransition(() => void signOut())}
               aria-label={navCollapsed ? t("signOut") : undefined}
               title={navCollapsed ? t("signOut") : undefined}
               className={cn(
@@ -496,10 +498,15 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                 </div>
 
                 {/* Role-Specific Architecture */}
-                {activeNav === "reception" && <ReceptionWorkspace />}
-                {activeNav === "doctor" && <DoctorWorkspace />}
+                {activeNav === "reception" && (
+                  <ReceptionWorkspace facilityId={staffMember.facilityId} />
+                )}
+                {activeNav === "doctor" && (
+                  <DoctorWorkspace facilityId={staffMember.facilityId} />
+                )}
                 {activeNav === "laboratory" && (
                   <LabWorkspace
+                    facilityId={staffMember.facilityId}
                     roleHeading={roleHeading}
                     facilityLabel={t(`facilities.${facilityKey}`)}
                     orders={SYNTHETIC_ORDERS}

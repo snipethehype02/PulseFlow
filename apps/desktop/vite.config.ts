@@ -17,6 +17,9 @@ export default defineConfig({
     strictPort: true,
     host: "127.0.0.1",
     open: true,
+    watch: {
+      ignored: ["**/src-tauri/**", "**/target/**"],
+    },
   },
   build: {
     target: "chrome105",

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AlertTriangle,
   CalendarCheck,
+  CalendarPlus,
   CheckCircle2,
   Clock,
   KeyRound,
@@ -18,6 +20,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Dialog,
   Input,
   StatusBadge,
   Table,
@@ -27,68 +30,181 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  type WorkflowStatus,
 } from "@virelon/ui";
-import { formatNumber } from "@virelon/localization";
+import { formatNumber, formatTime } from "@virelon/localization";
+import { mapApiErrorToMessage } from "../../lib/errorMapper";
+import { useDebouncedValue } from "../../lib/useDebouncedValue";
+import {
+  useAppointmentSlots,
+  useBookAppointment,
+  useIssueCheckInToken,
+  usePatientSearch,
+  useRedeemCheckInToken,
+  useTodayAppointments,
+  type PatientSummary,
+  type TodayAppointment,
+} from "../../lib/queries/reception";
 
-interface ReceptionSlot {
-  id: string;
-  time: string;
-  nexusId: string;
-  patientKey: "patientAliasA" | "patientAliasB" | "patientAliasC" | "patientAliasD" | "patientAliasE";
-  clinicKey: "clinicGeneral" | "clinicCardio" | "clinicOrtho";
-  status: Extract<WorkflowStatus, "scheduled" | "checked_in" | "in_progress" | "no_show">;
+interface ReceptionWorkspaceProps {
+  facilityId: string;
 }
 
-const INITIAL_SLOTS: readonly ReceptionSlot[] = [
-  { id: "rec-1", time: "10:30", nexusId: "NX-SYNTH1041", patientKey: "patientAliasA", clinicKey: "clinicGeneral", status: "checked_in" },
-  { id: "rec-2", time: "10:45", nexusId: "NX-SYNTH2084", patientKey: "patientAliasB", clinicKey: "clinicCardio", status: "scheduled" },
-  { id: "rec-3", time: "11:00", nexusId: "NX-SYNTH3192", patientKey: "patientAliasC", clinicKey: "clinicOrtho", status: "in_progress" },
-  { id: "rec-4", time: "11:15", nexusId: "NX-SYNTH4405", patientKey: "patientAliasD", clinicKey: "clinicGeneral", status: "scheduled" },
-  { id: "rec-5", time: "11:30", nexusId: "NX-SYNTH5920", patientKey: "patientAliasE", clinicKey: "clinicCardio", status: "no_show" },
-];
-
-export function ReceptionWorkspace() {
+export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
   const { t, i18n } = useTranslation(["reception", "common"]);
-  const [slots, setSlots] = useState<ReceptionSlot[]>([...INITIAL_SLOTS]);
-  const [query, setQuery] = useState("");
-  const [activeCode, setActiveCode] = useState<{ code: string; nexusId: string; secondsLeft: number } | null>(null);
 
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query, 280);
+
+  const [activeCode, setActiveCode] = useState<{
+    code: string;
+    nexusId: string;
+    appointmentId: string;
+    expiresAtMs: number;
+    secondsLeft: number;
+  } | null>(null);
+  const [redeemInput, setRedeemInput] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedPatient, setSelectedPatient] = useState<PatientSummary | null>(null);
+  const [selectedSlotId, setSelectedSlotId] = useState("");
+
+  const todayQuery = useTodayAppointments(facilityId);
+  const searchQuery = usePatientSearch(debouncedQuery, facilityId);
+  const slotsQuery = useAppointmentSlots(facilityId);
+
+  const bookMutation = useBookAppointment(facilityId);
+  const issueTokenMutation = useIssueCheckInToken(facilityId);
+  const redeemTokenMutation = useRedeemCheckInToken(facilityId);
+
+  // Live 1-second countdown for the issued 90s check-in token
   useEffect(() => {
     if (!activeCode || activeCode.secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
-      setActiveCode((prev) =>
-        prev && prev.secondsLeft > 0 ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : prev
-      );
+      setActiveCode((prev) => {
+        if (!prev) return null;
+        const left = Math.max(0, Math.ceil((prev.expiresAtMs - Date.now()) / 1000));
+        return { ...prev, secondsLeft: left };
+      });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [activeCode]);
+  }, [activeCode?.appointmentId, activeCode?.expiresAtMs]);
 
-  const issueCheckInCode = (nexusId: string) => {
-    const suffix = Math.floor(1000 + Math.random() * 9000);
-    setActiveCode({ code: `CHK-${suffix}`, nexusId, secondsLeft: 90 });
-  };
+  const appointments = todayQuery.data?.items ?? [];
+  const availableSlots = slotsQuery.data?.items ?? [];
+  const searchResults = searchQuery.data?.items ?? [];
 
-  const markCheckedIn = (id: string) => {
-    setSlots((prev) =>
-      prev.map((slot) => (slot.id === id ? { ...slot, status: "checked_in" } : slot))
-    );
-  };
-
-  const filteredSlots = useMemo(() => {
+  const filteredAppointments = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return slots;
-    return slots.filter((slot) => {
-      const name = t(slot.patientKey, { ns: "reception" }).toLowerCase();
-      return slot.nexusId.toLowerCase().includes(q) || name.includes(q);
+    if (!q) return appointments;
+    return appointments.filter((appt) => {
+      const nexus = (appt.nexusId ?? appt.patientId).toLowerCase();
+      const label = appt.patientLabelKey
+        ? t(appt.patientLabelKey, { ns: "reception" }).toLowerCase()
+        : "";
+      return nexus.includes(q) || label.includes(q);
     });
-  }, [query, slots, t]);
+  }, [appointments, query, t]);
 
-  const checkedInCount = slots.filter((s) => s.status === "checked_in").length + 36;
+  const handleIssueCode = async (appt: TodayAppointment) => {
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      const res = await issueTokenMutation.mutateAsync({
+        patientId: appt.patientId,
+        appointmentId: appt.id,
+      });
+      const expiresAtMs = new Date(res.expiresAt).getTime();
+      setActiveCode({
+        code: res.token,
+        nexusId: appt.nexusId ?? appt.patientId.slice(0, 12),
+        appointmentId: appt.id,
+        expiresAtMs,
+        secondsLeft: Math.max(0, Math.ceil((expiresAtMs - Date.now()) / 1000)),
+      });
+      setRedeemInput(res.token);
+    } catch (err) {
+      setActionError(mapApiErrorToMessage(err, t));
+    }
+  };
+
+  const handleRedeemCode = async (appointmentId: string, code: string) => {
+    if (!code.trim()) return;
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await redeemTokenMutation.mutateAsync({ appointmentId, code });
+      setActionSuccess(t("patientCheckedIn", { ns: "reception" }));
+      setActiveCode(null);
+      setRedeemInput("");
+    } catch (err) {
+      setActionError(mapApiErrorToMessage(err, t));
+    }
+  };
+
+  const handleBookSubmit = async () => {
+    if (!selectedPatient || !selectedSlotId) return;
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await bookMutation.mutateAsync({
+        patientId: selectedPatient.id,
+        slotId: selectedSlotId,
+      });
+      setBookingOpen(false);
+      setSelectedSlotId("");
+      setActionSuccess(t("bookingSuccess", { ns: "reception" }));
+    } catch (err) {
+      setActionError(mapApiErrorToMessage(err, t));
+    }
+  };
+
+  const openBookingForPatient = (patient?: PatientSummary) => {
+    setActionError(null);
+    if (patient) setSelectedPatient(patient);
+    if (!selectedSlotId && availableSlots[0]) {
+      setSelectedSlotId(availableSlots[0].id);
+    }
+    setBookingOpen(true);
+  };
+
+  const checkedInCount =
+    appointments.filter((s) => s.status === "checked_in").length + 36;
   const totalCapacity = 46;
+  const firstScheduled = appointments.find((a) => a.status === "scheduled") ?? appointments[0];
+
+  const queryError = todayQuery.error || searchQuery.error || slotsQuery.error;
+  const displayedError = actionError ?? (queryError ? mapApiErrorToMessage(queryError, t) : null);
 
   return (
     <div className="flex flex-col gap-5 min-w-0">
+      {/* Friendly localized error / status feedback */}
+      {displayedError && (
+        <div
+          className="pf-banner-offline rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-sm font-medium"
+          role="alert"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{displayedError}</span>
+        </div>
+      )}
+
+      {actionSuccess && (
+        <div
+          className="rounded-xl border px-4 py-2.5 flex items-center gap-2.5 text-sm font-medium"
+          style={{
+            backgroundColor: "var(--pf-success-bg)",
+            borderColor: "var(--pf-success-border)",
+            color: "var(--pf-success)",
+          }}
+          role="status"
+        >
+          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{actionSuccess}</span>
+        </div>
+      )}
+
       {/* Reception Bento Grid — Arrival Flow & Check-in Code Desk */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 min-w-0">
         {/* Tile 1: Checked-in Today + Walk-in Wait */}
@@ -108,10 +224,11 @@ export function ReceptionWorkspace() {
               <span className="text-4xl font-bold tracking-tight text-ink tabular-nums">
                 {formatNumber(checkedInCount, i18n.language)}
               </span>
-              <span className="text-sm text-ink2">/ {formatNumber(totalCapacity, i18n.language)}</span>
+              <span className="text-sm text-ink2">
+                / {formatNumber(totalCapacity, i18n.language)}
+              </span>
             </div>
 
-            {/* 3-period slot capacity bar */}
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-ink2">
                 {t("slotCapacity", { ns: "reception" })}
@@ -140,16 +257,24 @@ export function ReceptionWorkspace() {
                 {t("walkInWait", { ns: "reception" })}
               </span>
               <span className="text-3xl font-bold text-ink tabular-nums">
-                {formatNumber(9, i18n.language)} <span className="text-sm font-medium text-ink2">{t("bento.avgWaitUnit", { ns: "common" })}</span>
+                {formatNumber(9, i18n.language)}{" "}
+                <span className="text-sm font-medium text-ink2">
+                  {t("bento.avgWaitUnit", { ns: "common" })}
+                </span>
               </span>
             </div>
-            <Badge variant="success" size="md">
-              {t("walkIn", { ns: "reception" })}
-            </Badge>
+            <Button
+              size="sm"
+              variant="secondary"
+              leftIcon={<CalendarPlus className="h-4 w-4" />}
+              onClick={() => openBookingForPatient()}
+            >
+              {t("bookAppointment", { ns: "reception" })}
+            </Button>
           </div>
         </BentoCard>
 
-        {/* Tile 2: Luminous Check-in Token Desk */}
+        {/* Tile 2: Luminous Check-in Token Desk (Issue & Redeem 90s code) */}
         <BentoCard tone="hero" className="lg:col-span-7 flex flex-col justify-between gap-5 p-6 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-col gap-1">
@@ -162,7 +287,10 @@ export function ReceptionWorkspace() {
             </div>
             <span
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-white"
-              style={{ backgroundColor: "rgb(255 255 255 / 0.18)", border: "1px solid rgb(255 255 255 / 0.30)" }}
+              style={{
+                backgroundColor: "rgb(255 255 255 / 0.18)",
+                border: "1px solid rgb(255 255 255 / 0.30)",
+              }}
             >
               <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {t("todayAppointments", { ns: "reception" })}
@@ -170,44 +298,113 @@ export function ReceptionWorkspace() {
           </div>
 
           <div
-            className="rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4"
+            className="rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
             style={{
-              backgroundColor: "rgb(255 255 255 / 0.92)",
+              backgroundColor: "rgb(255 255 255 / 0.94)",
               color: "#14192D",
               boxShadow: "0 14px 34px -10px rgb(20 22 90 / 0.28)",
             }}
           >
-            {activeCode ? (
-              <div className="flex flex-col gap-1 min-w-0">
-                <span className="text-xs font-semibold text-[#3538E6]">
-                  {t("activeCodeLabel", { ns: "reception" })} · {activeCode.nexusId}
-                </span>
-                <span className="text-2xl font-bold tracking-wider text-[#12152E] tabular-nums">
-                  {activeCode.code}
-                </span>
-                <span className="text-xs font-medium text-[#4F5678]">
-                  {activeCode.secondsLeft > 0
-                    ? t("codeExpiry", { ns: "reception", seconds: activeCode.secondsLeft })
-                    : t("codeExpired", { ns: "reception" })}
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm font-medium text-[#4F5678] max-w-sm">
-                {t("noActiveCode", { ns: "reception" })}
-              </p>
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              {activeCode ? (
+                <div className="flex flex-col gap-1 min-w-0">
+                  <span className="text-xs font-semibold text-[#3538E6]">
+                    {t("activeCodeLabel", { ns: "reception" })} · {activeCode.nexusId}
+                  </span>
+                  <span className="text-2xl font-bold tracking-wider text-[#12152E] tabular-nums">
+                    {activeCode.code}
+                  </span>
+                  <span className="text-xs font-medium text-[#4F5678]">
+                    {activeCode.secondsLeft > 0
+                      ? t("codeExpiry", { ns: "reception", seconds: activeCode.secondsLeft })
+                      : t("codeExpired", { ns: "reception" })}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-sm font-medium text-[#4F5678] max-w-sm">
+                  {t("noActiveCode", { ns: "reception" })}
+                </p>
+              )}
 
-            <Button
-              variant="primary"
-              size="md"
-              leftIcon={<KeyRound className="h-4 w-4" />}
-              onClick={() => issueCheckInCode("NX-SYNTH2084")}
-            >
-              {t("issueCode", { ns: "reception" })}
-            </Button>
+              <Button
+                variant="primary"
+                size="md"
+                loading={issueTokenMutation.isPending}
+                disabled={!firstScheduled}
+                leftIcon={<KeyRound className="h-4 w-4" />}
+                onClick={() => firstScheduled && void handleIssueCode(firstScheduled)}
+              >
+                {t("issueCode", { ns: "reception" })}
+              </Button>
+            </div>
+
+            {activeCode && (
+              <div className="flex flex-wrap items-end gap-2 pt-3 border-t border-[#E2E6F7]">
+                <div className="flex-1 min-w-[160px]">
+                  <Input
+                    value={redeemInput}
+                    onChange={(e) => setRedeemInput(e.target.value)}
+                    placeholder={t("redeemPlaceholder", { ns: "reception" })}
+                    aria-label={t("redeemCode", { ns: "reception" })}
+                  />
+                </div>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  loading={redeemTokenMutation.isPending}
+                  leftIcon={<UserCheck className="h-4 w-4" />}
+                  onClick={() =>
+                    void handleRedeemCode(activeCode.appointmentId, redeemInput)
+                  }
+                >
+                  {t("redeemCode", { ns: "reception" })}
+                </Button>
+              </div>
+            )}
           </div>
         </BentoCard>
       </section>
+
+      {/* Live Debounced Patient Search Results */}
+      {debouncedQuery.trim().length > 0 && (
+        <Card>
+          <CardHeader className="mb-3">
+            <CardTitle>{t("patientSearchResults", { ns: "reception" })}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {searchQuery.isLoading ? (
+              <p className="text-sm text-ink2">{t("loading", { ns: "common" })}</p>
+            ) : searchResults.length === 0 ? (
+              <p className="text-sm text-ink2">{t("noResults", { ns: "common" })}</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {searchResults.map((patient) => (
+                  <div
+                    key={patient.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3"
+                  >
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="text-sm font-semibold text-ink">{patient.displayName}</span>
+                      <span className="font-mono text-xs text-action">{patient.nexusId}</span>
+                      <span className="text-xs text-ink2">
+                        {t("dobLabel", { ns: "reception" })}: {patient.dateOfBirth}
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      leftIcon={<CalendarPlus className="h-4 w-4" />}
+                      onClick={() => openBookingForPatient(patient)}
+                    >
+                      {t("bookAppointment", { ns: "reception" })}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Today's Appointments Table */}
       <Card>
@@ -242,7 +439,7 @@ export function ReceptionWorkspace() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredSlots.length === 0 ? (
+              {filteredAppointments.length === 0 ? (
                 <TableEmpty
                   colSpan={6}
                   icon={<Search className="h-6 w-6" />}
@@ -250,46 +447,45 @@ export function ReceptionWorkspace() {
                   description={t("noResultsHint", { ns: "common" })}
                 />
               ) : (
-                filteredSlots.map((slot) => (
-                  <TableRow key={slot.id} interactive>
+                filteredAppointments.map((appt) => (
+                  <TableRow key={appt.id} interactive>
                     <TableCell className="font-semibold tabular-nums whitespace-nowrap">
-                      {slot.time}
+                      {formatTime(appt.scheduledAt, i18n.language)}
                     </TableCell>
                     <TableCell className="font-mono text-xs font-semibold text-action whitespace-nowrap">
-                      {slot.nexusId}
+                      {appt.nexusId ?? appt.patientId.slice(0, 12)}
                     </TableCell>
                     <TableCell className="font-medium">
-                      {t(slot.patientKey, { ns: "reception" })}
+                      {appt.patientLabelKey
+                        ? t(appt.patientLabelKey, { ns: "reception" })
+                        : appt.patientId.slice(0, 8)}
                     </TableCell>
                     <TableCell className="text-ink2">
-                      {t(slot.clinicKey, { ns: "reception" })}
+                      {appt.clinicKey
+                        ? t(appt.clinicKey, { ns: "reception" })
+                        : t("clinicGeneral", { ns: "reception" })}
                     </TableCell>
                     <TableCell>
                       <StatusBadge
-                        status={slot.status}
-                        label={t(`status.${slot.status}`, { ns: "common" })}
+                        status={appt.status}
+                        label={t(`status.${appt.status}`, { ns: "common" })}
                       />
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1.5">
-                        {slot.status === "scheduled" ? (
+                        {appt.status === "scheduled" ? (
                           <Button
                             size="sm"
                             variant="primary"
-                            leftIcon={<UserCheck className="h-4 w-4" />}
-                            onClick={() => markCheckedIn(slot.id)}
-                          >
-                            {t("checkIn", { ns: "reception" })}
-                          </Button>
-                        ) : (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                            onClick={() => issueCheckInCode(slot.nexusId)}
+                            leftIcon={<KeyRound className="h-4 w-4" />}
+                            onClick={() => void handleIssueCode(appt)}
                           >
                             {t("issueCode", { ns: "reception" })}
                           </Button>
+                        ) : (
+                          <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
+                            {t(`status.${appt.status}`, { ns: "common" })}
+                          </Badge>
                         )}
                       </div>
                     </TableCell>
@@ -300,6 +496,111 @@ export function ReceptionWorkspace() {
           </Table>
         </CardContent>
       </Card>
+
+      {/* Appointment Booking Dialog */}
+      <Dialog
+        open={bookingOpen}
+        onClose={() => setBookingOpen(false)}
+        title={t("bookAppointment", { ns: "reception" })}
+        description={t("confirmIdentity", { ns: "reception" })}
+        closeLabel={t("close", { ns: "common" })}
+        size="md"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setBookingOpen(false)}>
+              {t("cancel", { ns: "common" })}
+            </Button>
+            <Button
+              variant="primary"
+              loading={bookMutation.isPending}
+              disabled={!selectedPatient || !selectedSlotId}
+              onClick={() => void handleBookSubmit()}
+            >
+              {bookMutation.isPending
+                ? t("booking", { ns: "reception" })
+                : t("bookAppointment", { ns: "reception" })}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="booking-patient" className="text-sm font-medium text-ink">
+              {t("selectPatient", { ns: "reception" })}
+            </label>
+            <select
+              id="booking-patient"
+              value={selectedPatient?.id ?? ""}
+              onChange={(e) => {
+                const found = searchResults.find((p) => p.id === e.target.value) ?? null;
+                setSelectedPatient(found);
+              }}
+              className="w-full min-h-[42px] rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink"
+            >
+              <option value="">{t("selectPatient", { ns: "reception" })}</option>
+              {(searchResults.length > 0
+                ? searchResults
+                : [
+                    {
+                      id: "10000000-0000-4000-8000-000000000002",
+                      nexusId: "NX-SYNTH2084",
+                      displayName: "Synthetic Patient B",
+                      dateOfBirth: "1979-11-03",
+                      sex: "M" as const,
+                      facilityId,
+                    },
+                  ]
+              ).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.displayName} ({p.nexusId})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-medium text-ink">
+              {t("selectSlot", { ns: "reception" })} (
+              {t("availableSlotsCount", {
+                ns: "reception",
+                count: availableSlots.length,
+              })}
+              )
+            </span>
+            {availableSlots.length === 0 ? (
+              <p className="text-sm text-ink2">{t("noSlotsAvailable", { ns: "reception" })}</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {availableSlots.map((slot) => {
+                  const isSelected = selectedSlotId === slot.id;
+                  return (
+                    <button
+                      key={slot.id}
+                      type="button"
+                      onClick={() => setSelectedSlotId(slot.id)}
+                      aria-pressed={isSelected}
+                      className="rounded-lg border px-3.5 py-2.5 text-left text-sm transition-colors"
+                      style={{
+                        backgroundColor: isSelected ? "var(--pf-action-soft)" : "var(--pf-surface)",
+                        borderColor: isSelected ? "var(--pf-action)" : "var(--pf-line)",
+                        color: "var(--pf-ink)",
+                      }}
+                    >
+                      <div className="font-semibold tabular-nums">
+                        {formatTime(slot.startsAt, i18n.language)}
+                      </div>
+                      <div className="text-xs text-ink2">
+                        {slot.durationMinutes} {t("bento.avgWaitUnit", { ns: "common" })} ·{" "}
+                        {slot.capacity - slot.booked} {t("availableSlotsCount", { ns: "reception", count: slot.capacity - slot.booked })}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

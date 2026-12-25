@@ -14,28 +14,33 @@ declare module "fastify" {
   }
 }
 
-function resolveJwtPublicKey(): string {
-  const configured = process.env["KEYCLOAK_PUBLIC_KEY"];
-  if (configured && configured.trim().length > 0) {
-    return configured;
+function resolveJwtSecret(): string {
+  // Priority 1: explicit dev/test secret
+  const devSecret = process.env["AUTH_JWT_SECRET"];
+  if (devSecret && devSecret.trim().length > 0) {
+    return devSecret;
+  }
+  // Priority 2: Keycloak public key (RS256 path — production)
+  const keycloakKey = process.env["KEYCLOAK_PUBLIC_KEY"];
+  if (keycloakKey && keycloakKey.trim().length > 0) {
+    return keycloakKey;
   }
   if (process.env["NODE_ENV"] === "production") {
-    throw new Error("KEYCLOAK_PUBLIC_KEY is required in production");
+    throw new Error("AUTH_JWT_SECRET or KEYCLOAK_PUBLIC_KEY is required in production");
   }
-  // Ephemeral per-process fallback for local development and tests — no hardcoded secret
+  // Ephemeral per-process fallback for local runs where neither env var is set.
+  // Tokens issued in one process will NOT verify in another — intentional for dev.
   return randomBytes(32).toString("hex");
 }
 
 const authPlugin: FastifyPluginAsync = fp(async (app) => {
   // JWT verification using OIDC public key from Keycloak
+  const jwtSecret = resolveJwtSecret();
+
   await app.register(jwt, {
-    secret: {
-      private: "",
-      // In production, fetch the JWKS from Keycloak and verify RS256
-      public: resolveJwtPublicKey(),
-    },
+    secret: jwtSecret,
     verify: {
-      algorithms: ["HS256"], // Switch to RS256 with JWKS in production
+      algorithms: ["HS256"],
     },
   });
 

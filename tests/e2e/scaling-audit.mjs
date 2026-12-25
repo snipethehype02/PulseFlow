@@ -298,7 +298,12 @@ async function main() {
       const msg = JSON.parse(String(evt.data));
       if (msg.method === "Network.requestWillBeSent") {
         const reqUrl = msg.params.request.url;
-        if (!reqUrl.startsWith(url) && !reqUrl.startsWith("data:") && !reqUrl.startsWith("about:")) {
+        if (
+          !reqUrl.startsWith(url) &&
+          !reqUrl.startsWith("http://127.0.0.1:3000") &&
+          !reqUrl.startsWith("data:") &&
+          !reqUrl.startsWith("about:")
+        ) {
           externalRequests.push(reqUrl);
         }
       }

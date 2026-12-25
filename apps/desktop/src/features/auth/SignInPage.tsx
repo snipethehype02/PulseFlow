@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "../../lib/useAuth";
 import {
   ArrowRight,
   BarChart3,
@@ -33,6 +34,7 @@ import {
 import { VirelonMark } from "../../components/brand/VirelonMark";
 import { ThemeSwitcher } from "../../components/ui/ThemeSwitcher";
 import { runSharedTransition } from "../../lib/viewTransition";
+import { isNetworkUnavailableError, mapApiErrorToMessage } from "../../lib/errorMapper";
 import type { AppTheme } from "../../app/App";
 
 interface SignInPageProps {
@@ -53,29 +55,53 @@ const DEV_ROLES: readonly {
 export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
   const { t, i18n } = useTranslation();
   const { facilityKey, setFacilityKey, setSession } = useSessionStore();
+  const { devSignIn: apiDevSignIn } = useAuth();
   const [email, setEmail] = useState("");
   const [ssoDialogOpen, setSsoDialogOpen] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState<string | null>(null);
 
   const activeFacility =
     FACILITY_OPTIONS.find((f) => f.key === facilityKey) ?? FACILITY_OPTIONS[0];
 
   function devSignIn(role: StaffMember["role"]) {
-    const mockMember: StaffMember = {
-      id: crypto.randomUUID(),
-      email: `${role}@demo.local`,
-      displayName: t(`roleNames.${role === "patient_assisted" ? "reception" : role}`),
-      organizationId: "00000000-0000-4000-8000-000000000001",
-      facilityId: activeFacility.id,
-      role,
-      preferredLocale: normalizeLocale(i18n.language),
-      mfaEnabled: false,
-    };
-    runSharedTransition(() =>
-      setSession({
-        staffMember: mockMember,
-        expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
-      })
-    );
+    setSigningIn(true);
+    setSignInError(null);
+    runSharedTransition(async () => {
+      const locale = normalizeLocale(i18n.language);
+      const displayName = t(`roleNames.${role === "patient_assisted" ? "reception" : role}`);
+      const emailAddr = `${role}@dev.local`;
+      try {
+        await apiDevSignIn({
+          role,
+          facilityId: activeFacility.id,
+          displayName,
+          email: emailAddr,
+          locale,
+        });
+      } catch (err) {
+        if (isNetworkUnavailableError(err)) {
+          // Fallback to local synthetic training session when API server is not running
+          setSession({
+            staffMember: {
+              id: crypto.randomUUID(),
+              email: emailAddr,
+              displayName,
+              organizationId: "00000000-0000-4000-8000-000000000001",
+              facilityId: activeFacility.id,
+              role,
+              preferredLocale: locale,
+              mfaEnabled: false,
+            },
+            expiresAt: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(),
+          });
+        } else {
+          setSignInError(mapApiErrorToMessage(err, t));
+        }
+      } finally {
+        setSigningIn(false);
+      }
+    });
   }
 
   function handleSsoSubmit(event: FormEvent) {
@@ -325,13 +351,20 @@ export function SignInPage({ theme, onThemeChange }: SignInPageProps) {
                 {t("auth.devModeHint")}
               </p>
 
+              {signInError && (
+                <p className="text-xs text-red-600 font-medium" role="alert">
+                  {signInError}
+                </p>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {DEV_ROLES.map(({ role, Icon }) => (
                   <button
                     key={role}
                     type="button"
                     onClick={() => devSignIn(role)}
-                    className="group flex items-start gap-2.5 rounded-md border border-line bg-surface p-3 min-h-[48px] text-left transition-colors duration-150 motion-reduce:transition-none hover:border-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                    disabled={signingIn}
+                    className="group flex items-start gap-2.5 rounded-md border border-line bg-surface p-3 min-h-[48px] text-left transition-colors duration-150 motion-reduce:transition-none hover:border-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <span
                       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md mt-0.5"

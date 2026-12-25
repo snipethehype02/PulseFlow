@@ -1,7 +1,9 @@
 import type { FastifyPluginAsync } from "fastify";
+import { resolveFacilityName, issueDevToken } from "./service.js";
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
-  // GET /auth/me — returns current staff member from JWT claims
+  // ─── GET /auth/me ─────────────────────────────────────────────────────────
+  // Returns the current staff member (from verified JWT) + their facility name.
   app.get(
     "/me",
     {
@@ -13,12 +15,95 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       },
     },
     async (req) => {
-      return { staffMember: req.staff };
+      return {
+        staffMember: req.staff,
+        facilityName: resolveFacilityName(req.staff.facilityId),
+      };
     }
   );
 
-  // POST /auth/refresh — placeholder for token refresh flow
-  // In production this delegates to Keycloak's token endpoint
+  // ─── POST /auth/dev-signin ────────────────────────────────────────────────
+  // Issues a real HS256 JWT for development/training use only.
+  // The desktop app calls this instead of Keycloak when NODE_ENV=development.
+  // In production this route is not registered.
+  if (process.env["NODE_ENV"] !== "production") {
+    app.post(
+      "/dev-signin",
+      {
+        schema: {
+          tags: ["auth"],
+          summary: "Issue a dev/training JWT (non-production only)",
+          body: {
+            type: "object",
+            required: ["role", "facilityId"],
+            properties: {
+              role: {
+                type: "string",
+                enum: ["reception", "doctor", "laboratory", "operations", "patient_assisted"],
+              },
+              facilityId: { type: "string" },
+              displayName: { type: "string" },
+              email: { type: "string" },
+              locale: {
+                type: "string",
+                enum: ["en-IN", "gu-IN", "hi-IN"],
+                default: "en-IN",
+              },
+            },
+          },
+        },
+      },
+      async (req) => {
+        const {
+          role,
+          facilityId,
+          displayName = `Dev ${role}`,
+          email = `${role}@dev.local`,
+          locale = "en-IN",
+        } = req.body as {
+          role: string;
+          facilityId: string;
+          displayName?: string;
+          email?: string;
+          locale?: string;
+        };
+
+        const staffId = crypto.randomUUID();
+
+        const token = await issueDevToken(app, {
+          sub: staffId,
+          email,
+          name: displayName,
+          organization_id: "00000000-0000-4000-8000-000000000001",
+          facility_id: facilityId,
+          role,
+          locale,
+          mfa_enabled: false,
+        });
+
+        return {
+          accessToken: token,
+          tokenType: "Bearer" as const,
+          expiresIn: 28800, // 8 hours in seconds
+          staffMember: {
+            id: staffId,
+            email,
+            displayName,
+            organizationId: "00000000-0000-4000-8000-000000000001",
+            facilityId,
+            role,
+            preferredLocale: locale,
+            mfaEnabled: false,
+          },
+          facilityName: resolveFacilityName(facilityId),
+        };
+      }
+    );
+  }
+
+  // ─── POST /auth/refresh ───────────────────────────────────────────────────
+  // In production, token refresh is handled by Keycloak's token endpoint.
+  // The desktop app should redirect to the IdP with the refresh_token.
   app.post(
     "/refresh",
     {
@@ -36,7 +121,9 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     }
   );
 
-  // POST /auth/signout — instructs client to discard token
+  // ─── POST /auth/signout ───────────────────────────────────────────────────
+  // Server-side session invalidation is handled by Keycloak's logout endpoint.
+  // The client must discard its in-memory token and redirect to IdP logout.
   app.post(
     "/signout",
     {
@@ -45,12 +132,26 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         tags: ["auth"],
         summary: "Sign out current staff member",
         security: [{ bearerAuth: [] }],
+        response: {
+          200: {
+            type: "object",
+            properties: {
+              message: { type: "string" },
+              staffId: { type: "string" },
+            },
+          },
+        },
       },
     },
-    async () => {
-      // Server-side session invalidation is handled by Keycloak logout endpoint
-      // Client must discard its token and redirect to IdP logout
-      return { message: "Signed out. Discard your token and clear the session." };
+    async (req) => {
+      app.log.info(
+        { staffId: req.staff.id, role: req.staff.role, facilityId: req.staff.facilityId },
+        "Staff member signed out"
+      );
+      return {
+        message: "Signed out. Discard your token and clear the session.",
+        staffId: req.staff.id,
+      };
     }
   );
 };

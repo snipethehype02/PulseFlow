@@ -1,0 +1,1 @@
+{"main":{"identifier":"main","description":"Virelon main window capabilities — minimal surface, no broad filesystem or shell access","local":true,"windows":["main"],"permissions":["core:app:default","core:window:default","dialog:default","notification:default"]}}

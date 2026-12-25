@@ -245,5 +245,15 @@
     "detailMetricsTitle": "Live Synthetic Breakdown",
     "detailTrackTitle": "Current Handoff Track",
     "detailOrdersTitle": "Matching Orders"
+  },
+  "errors": {
+    "unauthenticated": "Your session has expired. Please sign in again.",
+    "forbidden": "Your role or facility does not have permission for this action.",
+    "notFound": "Record not found or not accessible in this facility.",
+    "tokenAlreadyUsed": "This check-in code has already been used.",
+    "staleVersion": "This record was updated elsewhere. Refresh and try again.",
+    "validation": "Please check the entered fields and try again.",
+    "adapterUnavailable": "Hospital data source is temporarily unavailable (503). Please try again shortly.",
+    "networkUnavailable": "API unreachable — running in local synthetic training mode."
   }
 }

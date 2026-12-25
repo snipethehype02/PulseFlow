@@ -36,5 +36,14 @@
   "patientAliasB": "कृत्रिम मरीज़ B",
   "patientAliasC": "कृत्रिम मरीज़ C",
   "patientAliasD": "कृत्रिम मरीज़ D",
-  "patientAliasE": "कृत्रिम मरीज़ E"
+  "patientAliasE": "कृत्रिम मरीज़ E",
+  "redeemCode": "चेक-इन कोड रिडीम करें",
+  "redeemPlaceholder": "CHK-XXXX दर्ज करें",
+  "selectPatient": "मरीज़ चुनें",
+  "selectSlot": "समय स्लॉट चुनें",
+  "availableSlotsCount": "{{count}} उपलब्ध",
+  "noSlotsAvailable": "इस तिथि के लिए कोई स्लॉट उपलब्ध नहीं है।",
+  "bookingSuccess": "मुलाकात बुक हो गई",
+  "patientSearchResults": "मरीज़ खोज परिणाम",
+  "dobLabel": "जन्म तिथि"
 }

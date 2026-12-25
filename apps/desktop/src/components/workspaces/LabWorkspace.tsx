@@ -8,7 +8,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  HANDOFF_STEPS,
   Input,
   PriorityBadge,
   StatusBadge,
@@ -27,8 +26,11 @@ import {
 } from "@virelon/ui";
 import { formatTime } from "@virelon/localization";
 import { BentoOverview, type BentoOrderSummary } from "../layout/BentoOverview";
+import { useQueueEvents } from "../../lib/useQueueEvents";
+import { useAdvanceOrderStep, useLabQueue } from "../../lib/queries/laboratory";
 
 interface LabWorkspaceProps {
+  facilityId: string;
   roleHeading: string;
   facilityLabel: string;
   orders: readonly BentoOrderSummary[];
@@ -56,26 +58,32 @@ const STEP_ACTION_KEY: Record<Exclude<HandoffStep, "released">, string> = {
 };
 
 export function LabWorkspace({
+  facilityId,
   roleHeading,
   facilityLabel,
-  orders,
+  orders: fallbackOrders,
   statusLabels,
   trackStateLabels,
   onInspectOrder,
 }: LabWorkspaceProps) {
   const { t, i18n } = useTranslation(["laboratory", "common"]);
+  const queueQuery = useLabQueue(facilityId);
+  const advanceMutation = useAdvanceOrderStep(facilityId);
+  useQueueEvents(facilityId, true);
+
   const [benchStep, setBenchStep] = useState<HandoffStep>("started");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortKey, setSortKey] = useState<"priority" | "updated">("priority");
   const [sortDir, setSortDir] = useState<SortDirection>("asc");
 
-  const advanceBench = () => {
-    const idx = HANDOFF_STEPS.indexOf(benchStep);
-    if (idx < HANDOFF_STEPS.length - 1) {
-      setBenchStep(HANDOFF_STEPS[idx + 1] ?? "released");
-    } else {
-      setBenchStep("ordered");
-    }
+  const orders = queueQuery.data?.items ?? fallbackOrders;
+
+  const advanceBench = async () => {
+    const res = await advanceMutation.mutateAsync({
+      orderId: orders[0]?.id ?? "ord-1",
+      currentStep: benchStep,
+    });
+    setBenchStep(res.nextStep);
   };
 
   const toggleSort = (key: "priority" | "updated") => {
@@ -138,18 +146,24 @@ export function LabWorkspace({
                   {t("activeBench", { ns: "laboratory" })} · T-0412
                 </CardTitle>
                 <CardDescription>
-                  {t("shell.tests.troponin", { ns: "common" })} · {t("runningNotInterrupted", { ns: "laboratory" })}
+                  {t("shell.tests.troponin", { ns: "common" })} ·{" "}
+                  {t("runningNotInterrupted", { ns: "laboratory" })}
                 </CardDescription>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <PriorityBadge priority="emergency" label={t("priority.emergency", { ns: "common" })} size="md" />
+              <PriorityBadge
+                priority="emergency"
+                label={t("priority.emergency", { ns: "common" })}
+                size="md"
+              />
               <Button
                 size="sm"
                 variant="primary"
+                loading={advanceMutation.isPending}
                 rightIcon={<ArrowRight className="h-4 w-4" />}
-                onClick={advanceBench}
+                onClick={() => void advanceBench()}
               >
                 {nextActionLabel}
               </Button>

@@ -36,5 +36,14 @@
   "patientAliasB": "Synthetic Patient B",
   "patientAliasC": "Synthetic Patient C",
   "patientAliasD": "Synthetic Patient D",
-  "patientAliasE": "Synthetic Patient E"
+  "patientAliasE": "Synthetic Patient E",
+  "redeemCode": "Redeem check-in code",
+  "redeemPlaceholder": "Enter CHK-XXXX",
+  "selectPatient": "Select patient",
+  "selectSlot": "Select time slot",
+  "availableSlotsCount": "{{count}} available",
+  "noSlotsAvailable": "No slots available for this date.",
+  "bookingSuccess": "Appointment booked",
+  "patientSearchResults": "Patient search results",
+  "dobLabel": "DOB"
 }
