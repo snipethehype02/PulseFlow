@@ -6,7 +6,14 @@
  *   No patient names, results, identifiers, or free-text questions ever leave Virelon.
  */
 
-export type SupportedLoincCode = "58410-2" | "24321-2" | "24331-1";
+export type SupportedLoincCode =
+  | "58410-2"
+  | "24321-2"
+  | "24331-1"
+  | "4548-4"
+  | "24325-3"
+  | "1988-5"
+  | "10839-9";
 
 export interface MedlinePlusInfo {
   code: SupportedLoincCode;
@@ -37,6 +44,22 @@ export const SUPPORTED_LOINC_TOPICS: Record<
   "24331-1": {
     title: "Cholesterol Levels",
     fallbackUrl: "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+  },
+  "4548-4": {
+    title: "Hemoglobin A1C (HbA1c) Test",
+    fallbackUrl: "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/",
+  },
+  "24325-3": {
+    title: "Liver Function Tests",
+    fallbackUrl: "https://medlineplus.gov/lab-tests/liver-function-tests/",
+  },
+  "1988-5": {
+    title: "C-Reactive Protein (CRP) Test",
+    fallbackUrl: "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/",
+  },
+  "10839-9": {
+    title: "Troponin Test",
+    fallbackUrl: "https://medlineplus.gov/lab-tests/troponin-test/",
   },
 };
 

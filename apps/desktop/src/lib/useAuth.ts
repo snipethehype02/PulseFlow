@@ -111,6 +111,39 @@ export function useAuth() {
     [setSession, scheduleRefresh]
   );
 
+  // ── Synthetic SSO test-key sign-in (dev/training) ─────────────────────────
+  const ssoTestSignIn = useCallback(
+    async (params: {
+      email: string;
+      ssoKey: string;
+      facilityId?: string;
+      locale?: StaffMember["preferredLocale"];
+    }) => {
+      const data = await apiClient.post<{
+        accessToken: string;
+        expiresIn: number;
+        tokenType: "Bearer";
+        staffMember: StaffMember;
+        facilityName: string;
+      }>("/auth/sso-test-signin", {
+        email: params.email,
+        ssoKey: params.ssoKey,
+        facilityId: params.facilityId,
+        locale: params.locale ?? "en-IN",
+      });
+
+      setToken(data.accessToken, data.expiresIn);
+      setSession({
+        staffMember: data.staffMember,
+        expiresAt: new Date(Date.now() + data.expiresIn * 1000).toISOString(),
+      });
+      scheduleRefresh(data.expiresIn);
+
+      return data;
+    },
+    [setSession, scheduleRefresh]
+  );
+
   // ── Restore session from token (e.g. after OIDC redirect in production) ──
   const restoreFromToken = useCallback(
     async (token: string, expiresIn: number) => {
@@ -154,6 +187,7 @@ export function useAuth() {
 
   return {
     devSignIn,
+    ssoTestSignIn,
     restoreFromToken,
     signOut,
     /** Milliseconds until the token expires, or null if no token. */

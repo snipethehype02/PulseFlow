@@ -72,10 +72,8 @@ test("index.html and globals.css keep strict local CSP, focus rings, and reduced
   const globalsCss = readFileSync(join(desktopDir, "src/styles/globals.css"), "utf-8");
   assert.match(globalsCss, /:focus-visible/);
   assert.match(globalsCss, /prefers-reduced-motion:\s*reduce/);
-  assert.match(globalsCss, /\[data-theme="night"\]/);
-  assert.match(globalsCss, /\[data-theme="ledger"\]/);
-  assert.match(globalsCss, /\[data-theme="sunset"\]/);
-  assert.match(globalsCss, /\[data-theme="ocean"\]/);
+  assert.match(globalsCss, /\[data-theme="winter"\]/);
+  assert.match(globalsCss, /\[data-theme="sandsea"\]/);
   assert.match(globalsCss, /backdrop-filter:\s*blur/);
   assert.match(globalsCss, /pfMeshFloatA/);
   assert.match(globalsCss, /::view-transition-group/);

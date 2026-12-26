@@ -7,7 +7,7 @@ import { AppShell } from "../components/layout/AppShell";
 import { SignInPage } from "../features/auth/SignInPage";
 import { LoadingScreen } from "../components/ui/LoadingScreen";
 
-export type AppTheme = "default" | "ledger" | "night" | "sunset" | "ocean";
+export type AppTheme = "default" | "winter" | "sandsea";
 
 export default function App() {
   const { t, i18n } = useTranslation();

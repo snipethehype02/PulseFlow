@@ -152,5 +152,55 @@ describe("3-language patient assistant intent routing", () => {
     expect(classifyPatientQuestion("मुझे सीने में दर्द है")).toEqual({
       kind: "emergency",
     });
+
+    expect(classifyPatientQuestion("What is an HbA1c test?")).toEqual({
+      kind: "medlineplus_topic",
+      code: "4548-4",
+    });
+    expect(classifyPatientQuestion("લિવર ફંક્શન ટેસ્ટ શું છે?")).toEqual({
+      kind: "medlineplus_topic",
+      code: "24325-3",
+    });
+    expect(classifyPatientQuestion("सी-रिएक्टिव प्रोटीन CRP क्या है?")).toEqual({
+      kind: "medlineplus_topic",
+      code: "1988-5",
+    });
+    expect(classifyPatientQuestion("What is a troponin test?")).toEqual({
+      kind: "medlineplus_topic",
+      code: "10839-9",
+    });
+  });
+});
+
+describe("Synthetic SSO test-key directory & sign-in", () => {
+  it("lists synthetic SSO test accounts and issues JWT for valid email + ssoKey", async () => {
+    const app = await buildApp();
+    try {
+      const dir = await app.inject({
+        method: "GET",
+        url: "/auth/sso-test-directory",
+      });
+      expect(dir.statusCode).toBe(200);
+      expect(dir.json().accounts.length).toBeGreaterThanOrEqual(5);
+
+      const bad = await app.inject({
+        method: "POST",
+        url: "/auth/sso-test-signin",
+        payload: { email: "doctor@virelon.local", ssoKey: "WRONG-KEY" },
+      });
+      expect(bad.statusCode).toBe(401);
+      expect(bad.json().code).toBe("INVALID_SSO_KEY");
+
+      const ok = await app.inject({
+        method: "POST",
+        url: "/auth/sso-test-signin",
+        payload: { email: "doctor@virelon.local", ssoKey: "VF-DEV-DOC-01" },
+      });
+      expect(ok.statusCode).toBe(200);
+      expect(ok.json().accessToken).toBeTruthy();
+      expect(ok.json().staffMember.role).toBe("doctor");
+    } finally {
+      await app.close();
+    }
   });
 });

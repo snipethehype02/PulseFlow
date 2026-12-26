@@ -23,7 +23,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-action text-action-fg border border-transparent hover:brightness-95 active:brightness-90",
+    "bg-action text-action-fg border-0 hover:brightness-95 active:brightness-90",
   secondary:
     "bg-action-soft text-action border border-transparent hover:border-action",
   outline:
@@ -31,9 +31,9 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost:
     "bg-transparent text-ink2 border border-transparent hover:bg-canvas hover:text-ink",
   danger:
-    "bg-emergency text-white border border-transparent hover:brightness-95 active:brightness-90 [data-theme=night]:text-[#1F0907]",
+    "bg-emergency text-white border-0 hover:brightness-95 active:brightness-90",
   urgent:
-    "bg-urgent text-white border border-transparent hover:brightness-95 active:brightness-90",
+    "bg-urgent text-white border-0 hover:brightness-95 active:brightness-90",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -81,6 +81,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           variant === "primary"
             ? {
                 backgroundImage: "var(--pf-gradient, none)",
+                backgroundOrigin: "border-box",
                 color: "var(--pf-action-fg)",
               }
             : variant === "danger"

@@ -1,5 +1,9 @@
 import type { FastifyPluginAsync } from "fastify";
 import { resolveFacilityName, issueDevToken } from "./service.js";
+import {
+  SYNTHETIC_SSO_DIRECTORY,
+  findSyntheticSsoAccount,
+} from "./syntheticDirectory.js";
 
 export const authRoutes: FastifyPluginAsync = async (app) => {
   // ─── GET /auth/me ─────────────────────────────────────────────────────────
@@ -96,6 +100,100 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
             mfaEnabled: false,
           },
           facilityName: resolveFacilityName(facilityId),
+        };
+      }
+    );
+
+    // ─── GET /auth/sso-test-directory ─────────────────────────────────────
+    app.get(
+      "/sso-test-directory",
+      {
+        schema: {
+          tags: ["auth"],
+          summary: "List synthetic SSO test accounts and keys (non-production only)",
+        },
+      },
+      async () => {
+        return {
+          accounts: SYNTHETIC_SSO_DIRECTORY.map((a) => ({
+            email: a.email,
+            ssoKey: a.ssoKey,
+            displayName: a.displayName,
+            role: a.role,
+            facilityId: a.facilityId,
+          })),
+        };
+      }
+    );
+
+    // ─── POST /auth/sso-test-signin ───────────────────────────────────────
+    app.post(
+      "/sso-test-signin",
+      {
+        schema: {
+          tags: ["auth"],
+          summary: "Sign in with synthetic email + SSO test key (non-production only)",
+          body: {
+            type: "object",
+            required: ["email", "ssoKey"],
+            properties: {
+              email: { type: "string", minLength: 3 },
+              ssoKey: { type: "string", minLength: 3 },
+              facilityId: { type: "string" },
+              locale: {
+                type: "string",
+                enum: ["en-IN", "gu-IN", "hi-IN"],
+              },
+            },
+          },
+        },
+      },
+      async (req, reply) => {
+        const { email, ssoKey, facilityId, locale } = req.body as {
+          email: string;
+          ssoKey: string;
+          facilityId?: string;
+          locale?: "en-IN" | "gu-IN" | "hi-IN";
+        };
+
+        const account = findSyntheticSsoAccount(email, ssoKey);
+        if (!account) {
+          return reply.status(401).send({
+            code: "INVALID_SSO_KEY",
+            message: "Invalid work email or SSO test key.",
+            correlationId: req.id,
+          });
+        }
+
+        const effectiveFacilityId = facilityId || account.facilityId;
+        const effectiveLocale = locale ?? account.preferredLocale;
+
+        const token = await issueDevToken(app, {
+          sub: account.id,
+          email: account.email,
+          name: account.displayName,
+          organization_id: "00000000-0000-4000-8000-000000000001",
+          facility_id: effectiveFacilityId,
+          role: account.role,
+          locale: effectiveLocale,
+          mfa_enabled: true,
+        });
+
+        return {
+          accessToken: token,
+          tokenType: "Bearer" as const,
+          expiresIn: 28800,
+          staffMember: {
+            id: account.id,
+            email: account.email,
+            displayName: account.displayName,
+            organizationId: "00000000-0000-4000-8000-000000000001",
+            facilityId: effectiveFacilityId,
+            role: account.role,
+            preferredLocale: effectiveLocale,
+            mfaEnabled: true,
+          },
+          facilityName: resolveFacilityName(effectiveFacilityId),
         };
       }
     );

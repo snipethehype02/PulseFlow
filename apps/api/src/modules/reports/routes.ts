@@ -44,7 +44,8 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
       if (!isSupportedLoincCode(code)) {
         return reply.status(400).send({
           code: "UNSUPPORTED_TEST_CODE",
-          message: "Supported LOINC codes are 58410-2, 24321-2, and 24331-1.",
+          message:
+            "Supported LOINC codes are 58410-2, 24321-2, 24331-1, 4548-4, 24325-3, 1988-5, and 10839-9.",
           correlationId: req.id,
         });
       }

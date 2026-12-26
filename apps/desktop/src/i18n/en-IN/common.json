@@ -42,15 +42,11 @@
   "theme": "Theme",
   "selectTheme": "Select theme",
   "themeHandoff": "Aurora Track",
-  "themeLedger": "Ledger Cobalt",
-  "themeNight": "Night Bay",
-  "themeSunset": "Sunset Coral",
-  "themeOcean": "Prism Azure",
+  "themeWinter": "Winter Frost",
+  "themeSandSea": "Sand & Sky",
   "themeHandoffDesc": "Vibrant indigo and violet daylight theme for reception and clinics",
-  "themeLedgerDesc": "Warm ivory and sapphire cobalt table density for laboratory desks",
-  "themeNightDesc": "Midnight obsidian with luminous iris-fuchsia accents for night shifts",
-  "themeSunsetDesc": "Warm rose-ivory with crimson and amber coral highlights",
-  "themeOceanDesc": "Crisp ice-mist with electric cerulean and indigo accents",
+  "themeWinterDesc": "Calming pediatric snowfall white, frost blue, and warm peach tones",
+  "themeSandSeaDesc": "Warm light sand paired with crisp #A8EEFF sky-blue highlights",
   "facilities": {
     "central": "Central Outpatient Campus",
     "north": "North Wing Clinic",
@@ -113,8 +109,24 @@
     "ssoTitle": "Hospital Staff Sign-In",
     "ssoDescription": "Authenticate with your hospital identity provider and MFA device.",
     "emailLabel": "Work email",
-    "emailPlaceholder": "staff@hospital.local",
+    "emailPlaceholder": "reception@virelon.local",
+    "ssoKeyLabel": "SSO test key",
+    "ssoKeyPlaceholder": "e.g. VF-DEV-REC-01",
+    "ssoTestHint": "Quick-fill synthetic SSO account:",
+    "invalidSsoKey": "Invalid work email or SSO test key. Try one of the quick-fill test accounts below.",
     "ssoButton": "Continue with Hospital SSO",
+    "tabSso": "Hospital SSO",
+    "tabTraining": "Training Roles",
+    "trustStrip": "RBAC · Rate Limited · 5s Timeout · Zero PHI in Storage",
+    "signingInSkeleton": "Verifying secure session...",
+    "systemOperational": "All Clinical & Lab Services Operational",
+    "pillarSecureTitle": "Secure by Default",
+    "pillarSecureDesc": "Role-based access, rate limiting, and zero PHI in browser storage.",
+    "pillarFastTitle": "Fast & Scalable",
+    "pillarFastDesc": "Debounced search, 24h MedlinePlus cache, and idempotent writes.",
+    "pillarReliableTitle": "Reliable Operations",
+    "pillarReliableDesc": "5s API timeout guard, structured audit logs, and live SSE queue.",
+    "auditReminder": "All clinical access is role-scoped and audit-logged.",
     "ssoNoticeTitle": "Production Identity Provider Required",
     "ssoNoticeBody": "In production, sign in connects through your hospital's Keycloak / OIDC identity provider with multi-factor authentication. For local WP3 preview, choose a synthetic training role below.",
     "dividerOr": "Or enter training mode",
@@ -127,7 +139,7 @@
     "featureLanguages": "Three local languages",
     "featureLanguagesDesc": "Bundled Noto fonts for English, Gujarati, and Hindi with zero external CDN requests.",
     "featureThemes": "Shift-ready themes",
-    "featureThemesDesc": "Switch instantly between Aurora Track, Ledger Cobalt, Night Bay, Sunset Coral, and Prism Azure.",
+    "featureThemesDesc": "Switch instantly between Aurora Track, Winter Frost, and Sand & Sky.",
     "previewTrackLabel": "Sample handoff workflow"
   },
   "shell": {
@@ -264,6 +276,7 @@
     "welcome": "Hello! Ask me what a blood count, metabolic panel, or cholesterol test is, or ask about your released report (in English, ગુજરાતી, or हिन्दी).",
     "inputPlaceholder": "Ask in English, ગુજરાતી, or हिन्दी...",
     "send": "Send",
+    "clearChat": "Clear chat",
     "typing": "Looking up plain-language guide...",
     "sourceCredit": "Source: MedlinePlus (U.S. National Library of Medicine)",
     "readFullPage": "Read full page on MedlinePlus",
@@ -278,6 +291,8 @@
       "cbc": "What is a blood count?",
       "bmp": "What is a metabolic panel?",
       "cholesterol": "What is a cholesterol test?",
+      "hba1c": "What is an HbA1c test?",
+      "lft": "What is a liver panel?",
       "myResult": "What was my haemoglobin?",
       "advice": "Should I take iron?",
       "emergency": "I have chest pain"
@@ -294,6 +309,22 @@
       "24331-1": {
         "title": "Cholesterol Levels",
         "summary": "A cholesterol test measures different fats in your blood (such as LDL, HDL, and triglycerides) to help assess heart and blood vessel health."
+      },
+      "4548-4": {
+        "title": "Hemoglobin A1C (HbA1c) Test",
+        "summary": "An HbA1c test shows your average blood sugar (glucose) level over the past 2 to 3 months. It is commonly used to screen for or monitor diabetes."
+      },
+      "24325-3": {
+        "title": "Liver Function Tests",
+        "summary": "Liver function tests check enzymes and proteins in your blood (such as ALT, AST, and bilirubin) to see how healthy your liver is and how well it is working."
+      },
+      "1988-5": {
+        "title": "C-Reactive Protein (CRP) Test",
+        "summary": "A C-reactive protein (CRP) test measures a protein made by your liver that rises when there is inflammation or infection in the body."
+      },
+      "10839-9": {
+        "title": "Troponin Test",
+        "summary": "A troponin test measures a protein released into the blood when heart muscle is injured. Doctors often use it to check for a heart attack or other heart strain."
       }
     }
   }

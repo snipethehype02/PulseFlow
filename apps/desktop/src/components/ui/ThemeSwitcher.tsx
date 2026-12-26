@@ -13,24 +13,14 @@ export const THEME_OPTIONS: readonly {
     swatch: "linear-gradient(135deg, #2D32E6 0%, #9698FF 100%)",
   },
   {
-    id: "ledger",
-    labelKey: "themeLedger",
-    swatch: "linear-gradient(135deg, #1D4ED8 0%, #F59E0B 100%)",
+    id: "winter",
+    labelKey: "themeWinter",
+    swatch: "linear-gradient(135deg, #4A8B9E 0%, #FFD1A9 100%)",
   },
   {
-    id: "night",
-    labelKey: "themeNight",
-    swatch: "linear-gradient(135deg, #818CF8 0%, #E879F9 100%)",
-  },
-  {
-    id: "sunset",
-    labelKey: "themeSunset",
-    swatch: "linear-gradient(135deg, #D91F56 0%, #F97316 100%)",
-  },
-  {
-    id: "ocean",
-    labelKey: "themeOcean",
-    swatch: "linear-gradient(135deg, #0284C7 0%, #6366F1 100%)",
+    id: "sandsea",
+    labelKey: "themeSandSea",
+    swatch: "linear-gradient(135deg, #E8D9BE 0%, #A8EEFF 100%)",
   },
 ] as const;
 

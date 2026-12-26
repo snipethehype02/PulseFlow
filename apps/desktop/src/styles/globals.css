@@ -51,191 +51,97 @@
   color-scheme: light;
 }
 
-/* ─── Theme 2: Ledger Cobalt (warm ivory glass & sapphire-amber blend) ──── */
-[data-theme="ledger"] {
-  --pf-canvas:          #F4F2EE;
-  --pf-canvas-base:     #ECEAE4;
-  --pf-mesh-1:          rgb(29 78 216 / 0.19);
-  --pf-mesh-2:          rgb(14 165 233 / 0.18);
-  --pf-mesh-3:          rgb(245 158 11 / 0.16);
-  --pf-mesh-4:          rgb(168 162 158 / 0.18);
-  --pf-surface:         rgb(255 255 255 / 0.84);
+/* ─── Theme 2: Winter Frost (pediatric-friendly snowfall white, frost blue & warm peach) */
+[data-theme="winter"] {
+  --pf-canvas:          #F4F8FA;
+  --pf-canvas-base:     #E3EEF3;
+  --pf-mesh-1:          rgb(138 184 208 / 0.30);
+  --pf-mesh-2:          rgb(255 209 169 / 0.28);
+  --pf-mesh-3:          rgb(74 139 158 / 0.18);
+  --pf-mesh-4:          rgb(242 140 111 / 0.14);
+  --pf-surface:         rgb(255 255 255 / 0.86);
   --pf-surface-solid:   #FFFFFF;
-  --pf-surface-alt:     rgb(245 243 238 / 0.84);
-  --pf-frame-bg:        linear-gradient(145deg, rgb(29 78 216 / 0.78) 0%, rgb(96 165 250 / 0.55) 60%, rgb(253 230 138 / 0.55) 100%);
-  --pf-hero-bg:         linear-gradient(145deg, #1E3A8A 0%, #2563EB 55%, #60A5FA 100%);
-  --pf-glass-border:    rgb(255 255 255 / 0.82);
-  --pf-glass-shadow:    0 12px 36px -12px rgb(30 58 138 / 0.14), 0 2px 6px -2px rgb(30 58 138 / 0.06);
-  --pf-ink:             #19181B;
-  --pf-ink2:            #53505C;
-  --pf-action:          #1D4ED8;
-  --pf-accent:          #0284C7;
-  --pf-halo-rose:       rgb(225 29 72 / 0.24);
-  --pf-halo-amber:      rgb(245 158 11 / 0.28);
-  --pf-halo-indigo:     rgb(37 99 235 / 0.24);
-  --pf-gradient:        linear-gradient(135deg, #1D4ED8 0%, #0284C7 100%);
+  --pf-surface-alt:     rgb(227 238 243 / 0.82);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(74 139 158 / 0.78) 0%, rgb(138 184 208 / 0.62) 55%, rgb(255 209 169 / 0.65) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #203647 0%, #3A7689 55%, #8AB8D0 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.85);
+  --pf-glass-shadow:    0 14px 36px -12px rgb(32 54 71 / 0.14), 0 2px 8px -2px rgb(32 54 71 / 0.06);
+  --pf-ink:             #203647;
+  --pf-ink2:            #4D6678;
+  --pf-action:          #2F6F82;
+  --pf-accent:          #8AB8D0;
+  --pf-halo-rose:       rgb(242 140 111 / 0.26);
+  --pf-halo-amber:      rgb(255 209 169 / 0.34);
+  --pf-halo-indigo:     rgb(74 139 158 / 0.26);
+  --pf-gradient:        linear-gradient(135deg, #2F6F82 0%, #8AB8D0 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     rgb(234 242 255 / 0.92);
-  --pf-action-border:   rgb(147 197 253 / 0.85);
-  --pf-urgent:          #9A3412;
+  --pf-action-soft:     rgb(227 238 243 / 0.94);
+  --pf-action-border:   rgb(138 184 208 / 0.85);
+  --pf-urgent:          #9A5B13;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       rgb(255 243 232 / 0.92);
-  --pf-urgent-border:   #FDBA74;
-  --pf-emergency:       #BE123C;
+  --pf-urgent-bg:       rgb(255 243 226 / 0.92);
+  --pf-urgent-border:   #F6C065;
+  --pf-emergency:       #B84A4A;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    rgb(255 241 242 / 0.92);
-  --pf-emergency-border:#FDA4AF;
-  --pf-line:            rgb(219 215 206 / 0.85);
-  --pf-success:         #0369A1;
-  --pf-success-bg:      rgb(224 242 254 / 0.92);
-  --pf-success-border:  #7DD3FC;
-  --pf-training-bg:     rgb(254 243 199 / 0.92);
-  --pf-training-border: #B45309;
-  --pf-training-fg:     #78350F;
-  --pf-spot:            rgb(255 255 255 / 0.62);
-  --pf-swatch-a:        #1D4ED8;
-  --pf-swatch-b:        #F59E0B;
+  --pf-emergency-bg:    rgb(254 236 236 / 0.92);
+  --pf-emergency-border:#E27D7D;
+  --pf-line:            rgb(194 216 227 / 0.88);
+  --pf-success:         #257A5E;
+  --pf-success-bg:      rgb(228 247 240 / 0.92);
+  --pf-success-border:  #50B995;
+  --pf-training-bg:     rgb(255 241 224 / 0.94);
+  --pf-training-border: #E5A04B;
+  --pf-training-fg:     #6E4212;
+  --pf-spot:            rgb(255 255 255 / 0.68);
+  --pf-swatch-a:        #4A8B9E;
+  --pf-swatch-b:        #FFD1A9;
   color-scheme: light;
 }
 
-/* ─── Theme 3: Night Bay (obsidian glass & luminous iris-fuchsia mesh) ──── */
-[data-theme="night"] {
-  --pf-canvas:          #0A0E1F;
-  --pf-canvas-base:     #070A16;
-  --pf-mesh-1:          rgb(99 102 241 / 0.34);
-  --pf-mesh-2:          rgb(217 70 239 / 0.24);
-  --pf-mesh-3:          rgb(56 189 248 / 0.20);
-  --pf-mesh-4:          rgb(244 114 182 / 0.16);
-  --pf-surface:         rgb(18 25 51 / 0.72);
-  --pf-surface-solid:   #121933;
-  --pf-surface-alt:     rgb(26 35 71 / 0.74);
-  --pf-frame-bg:        linear-gradient(145deg, rgb(99 102 241 / 0.48) 0%, rgb(168 85 247 / 0.34) 55%, rgb(56 189 248 / 0.30) 100%);
-  --pf-hero-bg:         linear-gradient(145deg, #312E81 0%, #5B46E8 52%, #C084FC 100%);
-  --pf-glass-border:    rgb(255 255 255 / 0.16);
-  --pf-glass-shadow:    0 18px 46px -14px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.05) inset;
-  --pf-ink:             #EEF2FF;
-  --pf-ink2:            #AAB6DC;
-  --pf-action:          #818CF8;
-  --pf-accent:          #E879F9;
-  --pf-halo-rose:       rgb(251 113 133 / 0.36);
-  --pf-halo-amber:      rgb(251 191 36 / 0.32);
-  --pf-halo-indigo:     rgb(129 140 248 / 0.38);
-  --pf-gradient:        linear-gradient(135deg, #818CF8 0%, #C084FC 55%, #F472B6 100%);
-  --pf-action-fg:       #0A0E1F;
-  --pf-action-soft:     rgb(30 36 82 / 0.84);
-  --pf-action-border:   rgb(108 117 212 / 0.72);
-  --pf-urgent:          #FBBF24;
-  --pf-urgent-fg:       #2A1700;
-  --pf-urgent-bg:       rgb(51 38 15 / 0.85);
-  --pf-urgent-border:   #9A6D1F;
-  --pf-emergency:       #FB7185;
-  --pf-emergency-fg:    #2D0610;
-  --pf-emergency-bg:    rgb(59 23 38 / 0.85);
-  --pf-emergency-border:#A33B55;
-  --pf-line:            rgb(64 78 130 / 0.60);
-  --pf-success:         #38BDF8;
-  --pf-success-bg:      rgb(16 42 68 / 0.85);
-  --pf-success-border:  #1D6A9E;
-  --pf-training-bg:     rgb(54 39 13 / 0.90);
-  --pf-training-border: #D97706;
-  --pf-training-fg:     #FDE68A;
-  --pf-spot:            rgb(199 210 254 / 0.22);
-  --pf-swatch-a:        #818CF8;
-  --pf-swatch-b:        #E879F9;
-  color-scheme: dark;
-}
-
-/* ─── Theme 4: Sunset Coral (warm blush-ivory glass & rose-peach blend) ──── */
-[data-theme="sunset"] {
-  --pf-canvas:          #FEF2F0;
-  --pf-canvas-base:     #FBEAE7;
-  --pf-mesh-1:          rgb(244 63 94 / 0.22);
-  --pf-mesh-2:          rgb(251 146 60 / 0.24);
-  --pf-mesh-3:          rgb(192 132 252 / 0.16);
-  --pf-mesh-4:          rgb(253 186 116 / 0.22);
-  --pf-surface:         rgb(255 255 255 / 0.82);
-  --pf-surface-solid:   #FFFFFF;
-  --pf-surface-alt:     rgb(253 236 233 / 0.80);
-  --pf-frame-bg:        linear-gradient(145deg, rgb(217 31 86 / 0.78) 0%, rgb(249 115 22 / 0.56) 60%, rgb(253 186 116 / 0.65) 100%);
-  --pf-hero-bg:         linear-gradient(145deg, #BE123C 0%, #E11D48 48%, #FB923C 100%);
-  --pf-glass-border:    rgb(255 255 255 / 0.78);
-  --pf-glass-shadow:    0 14px 38px -12px rgb(190 18 60 / 0.16), 0 2px 8px -2px rgb(190 18 60 / 0.08);
-  --pf-ink:             #241421;
-  --pf-ink2:            #66485A;
-  --pf-action:          #D91F56;
-  --pf-accent:          #EA580C;
-  --pf-halo-rose:       rgb(244 63 94 / 0.28);
-  --pf-halo-amber:      rgb(249 115 22 / 0.28);
-  --pf-halo-indigo:     rgb(168 85 247 / 0.24);
-  --pf-gradient:        linear-gradient(135deg, #D91F56 0%, #EA580C 100%);
+/* ─── Theme 3: Sand & Sky (warm light sand & #A8EEFF coastal blue) ──────── */
+[data-theme="sandsea"] {
+  --pf-canvas:          #F7F1E5;
+  --pf-canvas-base:     #EFE6D5;
+  --pf-mesh-1:          rgb(168 238 255 / 0.55);
+  --pf-mesh-2:          rgb(232 214 182 / 0.45);
+  --pf-mesh-3:          rgb(168 238 255 / 0.38);
+  --pf-mesh-4:          rgb(214 189 148 / 0.28);
+  --pf-surface:         rgb(255 253 249 / 0.86);
+  --pf-surface-solid:   #FFFDF9;
+  --pf-surface-alt:     rgb(245 238 225 / 0.84);
+  --pf-frame-bg:        linear-gradient(145deg, rgb(168 238 255 / 0.88) 0%, rgb(232 220 198 / 0.78) 55%, rgb(168 238 255 / 0.72) 100%);
+  --pf-hero-bg:         linear-gradient(145deg, #0F5C73 0%, #1F7E99 52%, #A8EEFF 100%);
+  --pf-glass-border:    rgb(255 255 255 / 0.86);
+  --pf-glass-shadow:    0 14px 36px -12px rgb(15 92 115 / 0.14), 0 2px 8px -2px rgb(15 92 115 / 0.06);
+  --pf-ink:             #1A2B36;
+  --pf-ink2:            #4F6370;
+  --pf-action:          #0F5C73;
+  --pf-accent:          #A8EEFF;
+  --pf-halo-rose:       rgb(225 99 112 / 0.22);
+  --pf-halo-amber:      rgb(224 166 78 / 0.28);
+  --pf-halo-indigo:     rgb(168 238 255 / 0.48);
+  --pf-gradient:        linear-gradient(135deg, #0F5C73 0%, #4BBAD6 55%, #A8EEFF 100%);
   --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     rgb(255 234 240 / 0.92);
-  --pf-action-border:   rgb(252 165 190 / 0.85);
-  --pf-urgent:          #9A3412;
+  --pf-action-soft:     rgb(220 248 255 / 0.92);
+  --pf-action-border:   #A8EEFF;
+  --pf-urgent:          #9A5012;
   --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       rgb(255 241 230 / 0.92);
-  --pf-urgent-border:   #FDBA74;
-  --pf-emergency:       #9F1239;
+  --pf-urgent-bg:       rgb(255 243 226 / 0.92);
+  --pf-urgent-border:   #F5BA6E;
+  --pf-emergency:       #B82B4B;
   --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    rgb(255 228 232 / 0.92);
-  --pf-emergency-border:#FB7185;
-  --pf-line:            rgb(240 212 216 / 0.85);
-  --pf-success:         #6D28D9;
-  --pf-success-bg:      rgb(243 232 255 / 0.92);
-  --pf-success-border:  #C4B5FD;
-  --pf-training-bg:     rgb(254 243 199 / 0.92);
-  --pf-training-border: #D97706;
-  --pf-training-fg:     #78350F;
-  --pf-spot:            rgb(255 255 255 / 0.60);
-  --pf-swatch-a:        #D91F56;
-  --pf-swatch-b:        #F97316;
-  color-scheme: light;
-}
-
-/* ─── Theme 5: Prism Azure (glacier-mist glass & cerulean-indigo blend) ─── */
-[data-theme="ocean"] {
-  --pf-canvas:          #EAF5FE;
-  --pf-canvas-base:     #E1EFFC;
-  --pf-mesh-1:          rgb(14 165 233 / 0.25);
-  --pf-mesh-2:          rgb(99 102 241 / 0.22);
-  --pf-mesh-3:          rgb(45 212 191 / 0.16);
-  --pf-mesh-4:          rgb(125 211 252 / 0.24);
-  --pf-surface:         rgb(255 255 255 / 0.82);
-  --pf-surface-solid:   #FFFFFF;
-  --pf-surface-alt:     rgb(230 241 252 / 0.82);
-  --pf-frame-bg:        linear-gradient(145deg, rgb(2 132 199 / 0.82) 0%, rgb(56 189 248 / 0.56) 55%, rgb(165 180 252 / 0.68) 100%);
-  --pf-hero-bg:         linear-gradient(145deg, #075985 0%, #0284C7 50%, #6366F1 100%);
-  --pf-glass-border:    rgb(255 255 255 / 0.80);
-  --pf-glass-shadow:    0 14px 38px -12px rgb(2 132 199 / 0.16), 0 2px 8px -2px rgb(2 132 199 / 0.08);
-  --pf-ink:             #0C1F38;
-  --pf-ink2:            #3E5675;
-  --pf-action:          #0369A1;
-  --pf-accent:          #4F46E5;
-  --pf-halo-rose:       rgb(244 63 94 / 0.24);
-  --pf-halo-amber:      rgb(245 158 11 / 0.26);
-  --pf-halo-indigo:     rgb(2 132 199 / 0.26);
-  --pf-gradient:        linear-gradient(135deg, #0284C7 0%, #4F46E5 100%);
-  --pf-action-fg:       #FFFFFF;
-  --pf-action-soft:     rgb(224 242 254 / 0.92);
-  --pf-action-border:   rgb(125 211 252 / 0.85);
-  --pf-urgent:          #9A3412;
-  --pf-urgent-fg:       #FFFFFF;
-  --pf-urgent-bg:       rgb(255 243 230 / 0.92);
-  --pf-urgent-border:   #FDBA74;
-  --pf-emergency:       #BE123C;
-  --pf-emergency-fg:    #FFFFFF;
-  --pf-emergency-bg:    rgb(255 241 242 / 0.92);
-  --pf-emergency-border:#FDA4AF;
-  --pf-line:            rgb(200 220 242 / 0.85);
-  --pf-success:         #1D4ED8;
-  --pf-success-bg:      rgb(239 246 255 / 0.92);
-  --pf-success-border:  #93C5FD;
-  --pf-training-bg:     rgb(254 243 199 / 0.92);
-  --pf-training-border: #D97706;
-  --pf-training-fg:     #78350F;
-  --pf-spot:            rgb(255 255 255 / 0.60);
-  --pf-swatch-a:        #0284C7;
-  --pf-swatch-b:        #6366F1;
+  --pf-emergency-bg:    rgb(255 236 240 / 0.92);
+  --pf-emergency-border:#F29CB0;
+  --pf-line:            rgb(218 208 190 / 0.88);
+  --pf-success:         #0D6E5E;
+  --pf-success-bg:      rgb(226 247 243 / 0.92);
+  --pf-success-border:  #7CE0CE;
+  --pf-training-bg:     rgb(254 243 205 / 0.94);
+  --pf-training-border: #C78A28;
+  --pf-training-fg:     #69440D;
+  --pf-spot:            rgb(168 238 255 / 0.42);
+  --pf-swatch-a:        #E8D9BE;
+  --pf-swatch-b:        #A8EEFF;
   color-scheme: light;
 }
 
@@ -389,11 +295,7 @@
   box-shadow: 0 8px 24px -10px rgb(30 34 110 / 0.14);
 }
 
-[data-theme="night"] .pf-glass-inner {
-  background-color: rgb(14 20 44 / 0.84);
-  border: 1px solid rgb(255 255 255 / 0.14);
-  box-shadow: 0 12px 30px -12px rgb(0 0 0 / 0.55);
-}
+
 
 /* Nested luminous bento frame (essence of reference image) */
 .pf-bento-frame {
@@ -564,17 +466,6 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
-}
-
-/* ─── Ledger density adjustments ────────────────────────────────────────── */
-[data-theme="ledger"] .ledger-compact-head {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-}
-
-[data-theme="ledger"] .ledger-compact-cell {
-  padding-top: 0.55rem;
-  padding-bottom: 0.55rem;
 }
 
 /* ─── Skip link ─────────────────────────────────────────────────────────── */

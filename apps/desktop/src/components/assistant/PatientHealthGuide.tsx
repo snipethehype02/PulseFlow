@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ExternalLink,
   MessageCircleHeart,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -31,6 +32,8 @@ const CHIP_KEYS = [
   "cbc",
   "bmp",
   "cholesterol",
+  "hba1c",
+  "lft",
   "myResult",
   "advice",
   "emergency",
@@ -135,14 +138,27 @@ export function PatientHealthGuide({ facilityId }: PatientHealthGuideProps) {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label={t("close", { ns: "common" })}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMessages([])}
+                    title={t("assistant.clearChat", { ns: "common" })}
+                    aria-label={t("assistant.clearChat", { ns: "common" })}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label={t("close", { ns: "common" })}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink2 hover:bg-surface hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
 
             {/* Privacy guarantee bar */}

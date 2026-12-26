@@ -3,7 +3,14 @@ import { apiClient } from "./apiClient";
 import { getAccessToken } from "./useAuth";
 import type { FacilityReport } from "./queries/reports";
 
-export type SupportedLoincCode = "58410-2" | "24321-2" | "24331-1";
+export type SupportedLoincCode =
+  | "58410-2"
+  | "24321-2"
+  | "24331-1"
+  | "4548-4"
+  | "24325-3"
+  | "1988-5"
+  | "10839-9";
 export type AssistantLocale = "en-IN" | "gu-IN" | "hi-IN";
 
 export type AssistantIntent =
@@ -37,6 +44,10 @@ const DEFAULT_URLS: Record<SupportedLoincCode, string> = {
   "58410-2": "https://medlineplus.gov/lab-tests/complete-blood-count-cbc/",
   "24321-2": "https://medlineplus.gov/lab-tests/basic-metabolic-panel-bmp/",
   "24331-1": "https://medlineplus.gov/lab-tests/cholesterol-levels/",
+  "4548-4": "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/",
+  "24325-3": "https://medlineplus.gov/lab-tests/liver-function-tests/",
+  "1988-5": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/",
+  "10839-9": "https://medlineplus.gov/lab-tests/troponin-test/",
 };
 
 export function detectQuestionLocale(
@@ -93,6 +104,38 @@ const TOPIC_PATTERNS: readonly { code: SupportedLoincCode; patterns: readonly Re
       /\b(cholesterol|lipid\s*panel|lipid\s*profile|ldl|hdl)\b/i,
       /કોલેસ્ટ્રોલ|લિપિડ/,
       /कोलेस्ट्रॉल|लिपिड/,
+    ],
+  },
+  {
+    code: "4548-4",
+    patterns: [
+      /\b(hba1c|a1c|glycated\s*ha?emoglobin|average\s*blood\s*sugar)\b/i,
+      /hba1c|ગ્લાયકેટેડ|બ્લડ\s*સુગર/i,
+      /hba1c|ग्लाइकेटेड|ब्लड\s*शुगर/i,
+    ],
+  },
+  {
+    code: "24325-3",
+    patterns: [
+      /\b(liver\s*function|liver\s*panel|hepatic\s*panel|lft|alt\b|ast\b|bilirubin)\b/i,
+      /લિવર|યકૃત|એલએફટી/,
+      /लिवर|यकृत|एलएफटी/,
+    ],
+  },
+  {
+    code: "1988-5",
+    patterns: [
+      /\b(c-?reactive\s*protein|crp)\b/i,
+      /સી-રિએક્ટિવ|crp/i,
+      /सी-रिएक्टिव|crp/i,
+    ],
+  },
+  {
+    code: "10839-9",
+    patterns: [
+      /\b(troponin|cardiac\s*troponin)\b/i,
+      /ટ્રોપોનિન/,
+      /ट्रोपोनिन/,
     ],
   },
 ];

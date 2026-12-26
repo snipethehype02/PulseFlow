@@ -34,6 +34,7 @@ async function request<T>(
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...fetchOptions,
+    signal: fetchOptions.signal ?? AbortSignal.timeout(5000),
     headers: { ...headers, ...fetchOptions.headers },
   });
 
