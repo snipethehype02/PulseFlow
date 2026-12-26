@@ -1,6 +1,11 @@
 import type { FastifyPluginAsync } from "fastify";
 import { workflowStore } from "../workflows/memoryStore.js";
-import { fetchMedlinePlusTopic, isSupportedLoincCode } from "./medlineplus.js";
+import {
+  fetchMedlinePlusHealthTopic,
+  fetchMedlinePlusTopic,
+  isSupportedLoincCode,
+  sanitizePublicTopicTerm,
+} from "./medlineplus.js";
 
 export const reportRoutes: FastifyPluginAsync = async (app) => {
   // GET /reports — list reports (patient_assisted sees released only)
@@ -51,6 +56,47 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
       }
 
       return fetchMedlinePlusTopic(code);
+    }
+  );
+
+  // GET /reports/medlineplus-topic?term=... — fetch cached MedlinePlus health topic summary
+  app.get(
+    "/medlineplus-topic",
+    {
+      preHandler: [app.authenticate],
+      schema: {
+        tags: ["reports"],
+        summary: "Fetch simplified MedlinePlus health topic summary by public topic term",
+        security: [{ bearerAuth: [] }],
+        querystring: {
+          type: "object",
+          required: ["term"],
+          properties: {
+            term: { type: "string", minLength: 2, maxLength: 40 },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { term } = req.query as { term: string };
+      const sanitized = sanitizePublicTopicTerm(term);
+      if (!sanitized) {
+        return reply.status(400).send({
+          code: "INVALID_TOPIC_TERM",
+          message: "Provide a short alphabetic health topic term (e.g. headache, fever).",
+          correlationId: req.id,
+        });
+      }
+
+      const result = await fetchMedlinePlusHealthTopic(sanitized);
+      if (!result) {
+        return reply.status(400).send({
+          code: "INVALID_TOPIC_TERM",
+          message: "Provide a short alphabetic health topic term.",
+          correlationId: req.id,
+        });
+      }
+      return result;
     }
   );
 

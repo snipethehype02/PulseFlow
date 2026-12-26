@@ -13,15 +13,39 @@ export type SupportedLoincCode =
   | "10839-9";
 export type AssistantLocale = "en-IN" | "gu-IN" | "hi-IN";
 
+export type SymptomKey =
+  | "headache"
+  | "fever"
+  | "cough"
+  | "stomach"
+  | "dizziness"
+  | "diabetes"
+  | "bp"
+  | "fatigue"
+  | "allergy"
+  | "backpain";
+
 export type AssistantIntent =
   | { kind: "emergency" }
   | { kind: "medical_advice" }
   | { kind: "personal_report"; query: string }
   | { kind: "medlineplus_topic"; code: SupportedLoincCode }
+  | { kind: "symptom_topic"; key: SymptomKey; searchTerm: string }
+  | { kind: "greeting" }
   | { kind: "fallback" };
 
 export interface MedlinePlusApiResponse {
   code: SupportedLoincCode;
+  title: string;
+  summary: string | null;
+  url: string;
+  attribution: string;
+  source: "medlineplus" | "offline";
+  cached: boolean;
+}
+
+export interface MedlinePlusTopicSearchResponse {
+  term: string;
   title: string;
   summary: string | null;
   url: string;
@@ -38,6 +62,7 @@ export interface AssistantReply {
   linkUrl?: string;
   linkLabel?: string;
   offlineNote?: string;
+  followUps?: string[];
 }
 
 const DEFAULT_URLS: Record<SupportedLoincCode, string> = {
@@ -70,15 +95,21 @@ const EMERGENCY_PATTERNS: readonly RegExp[] = [
 ];
 
 const ADVICE_PATTERNS: readonly RegExp[] = [
-  /\b(should\s+i\s+take|can\s+i\s+take|what\s+dose|dosage|prescribe|recommend\s+medicine|take\s+iron|take\s+tablets?)\b/i,
-  /દવા\s*લઉં|ગોળી\s*લઉં|લેવી\s*જોઈએ|લેવું\s*જોઈએ|કેટલી\s*ગોળી|ડોઝ/,
-  /दवा\s*लूँ|गोली\s*लूँ|लेना\s*चाहिए|लेनी\s*चाहिए|कितनी\s*गोली|खुराक/,
+  /\b(should\s+i\s+take|can\s+i\s+take|what\s+dose|dosage|prescribe|recommend\s+medicine|take\s+iron|take\s+medicine|take\s+tablets?)\b/i,
+  /દવા\s*લઉં|દવા\s*લેવી\s*જોઈએ|ગોળી\s*લઉં|લેવી\s*જોઈએ|લેવું\s*જોઈએ|કેટલી\s*ગોળી|ડોઝ/,
+  /दवा\s*लूँ|दवा\s*लेनी\s*चाहिए|गोली\s*लूँ|लेना\s*चाहिए|लेनी\s*चाहिए|कितनी\s*गोली|खुराक/,
 ];
 
 const PERSONAL_REPORT_PATTERNS: readonly RegExp[] = [
   /\b(my\s+report|my\s+result|my\s+results|what\s+was\s+my|my\s+haemoglobin|my\s+hemoglobin|my\s+hba1c|my\s+alt|my\s+cbc)\b/i,
   /મારો\s*રિપોર્ટ|મારું\s*પરિણામ|મારું\s*હિમોગ્લોબિન|મારું\s*hba1c|કેટલું\s*હતું/i,
   /मेरा\s*रिपोर्ट|मेरी\s*रिपोर्ट|मेरा\s*रिजल्ट|मेरा\s*हीमोग्लोबिन|मेरा\s*hba1c|कितना\s*था/i,
+];
+
+const GREETING_PATTERNS: readonly RegExp[] = [
+  /^(hi|hello|hey|good\s*(morning|afternoon|evening)|namaste|hii+|help)\b[!?. ]*$/i,
+  /^(નમસ્તે|હેલો|કેમ\s*છો|મદદ)[!?. ]*$/,
+  /^(नमस्ते|हेलो|हाय|मदद|कैसे\s*हैं)[!?. ]*$/,
 ];
 
 const TOPIC_PATTERNS: readonly { code: SupportedLoincCode; patterns: readonly RegExp[] }[] = [
@@ -110,8 +141,8 @@ const TOPIC_PATTERNS: readonly { code: SupportedLoincCode; patterns: readonly Re
     code: "4548-4",
     patterns: [
       /\b(hba1c|a1c|glycated\s*ha?emoglobin|average\s*blood\s*sugar)\b/i,
-      /hba1c|ગ્લાયકેટેડ|બ્લડ\s*સુગર/i,
-      /hba1c|ग्लाइकेटेड|ब्लड\s*शुगर/i,
+      /hba1c|ગ્લાયકેટેડ/i,
+      /hba1c|ग्लाइकेटेड/i,
     ],
   },
   {
@@ -140,10 +171,70 @@ const TOPIC_PATTERNS: readonly { code: SupportedLoincCode; patterns: readonly Re
   },
 ];
 
+const SYMPTOM_PATTERNS: readonly {
+  key: SymptomKey;
+  searchTerm: string;
+  patterns: readonly RegExp[];
+}[] = [
+  {
+    key: "headache",
+    searchTerm: "headache",
+    patterns: [/\b(headache|migraine|head\s*pain|head\s*ache)\b/i, /માથાનો\s*દુખાવો|માથું\s*દુખ/, /सिर\s*दर्द|सिरदर्द|सर\s*दर्द/],
+  },
+  {
+    key: "fever",
+    searchTerm: "fever",
+    patterns: [/\b(fever|high\s*temperature|chills)\b/i, /તાવ|ગરમી/, /बुखार|ज्वर/],
+  },
+  {
+    key: "cough",
+    searchTerm: "cough",
+    patterns: [/\b(cough|common\s*cold|sore\s*throat|runny\s*nose|cold)\b/i, /ઉધરસ|શરદી|ગળામાં/, /खांसी|जुकाम|सर्दी|गले\s*में/],
+  },
+  {
+    key: "stomach",
+    searchTerm: "abdominal pain",
+    patterns: [/\b(stomach\s*pain|stomach\s*ache|abdominal\s*pain|acidity|nausea|vomiting)\b/i, /પેટમાં\s*દુખાવો|પેટ\s*દુખ|એસિડિટી/, /पेट\s*दर्द|पेट\s*में\s*दर्द|एसिडिटी/],
+  },
+  {
+    key: "dizziness",
+    searchTerm: "dizziness",
+    patterns: [/\b(dizziness|dizzy|vertigo|lightheaded)\b/i, /ચક્કર/, /चक्कर/],
+  },
+  {
+    key: "diabetes",
+    searchTerm: "diabetes",
+    patterns: [/\b(diabetes|blood\s*sugar|glucose)\b/i, /ડાયાબિટીસ|બ્લડ\s*સુગર/, /डायबिटीज|डायबिटीज़|मधुमेह|ब्लड\s*शुगर/],
+  },
+  {
+    key: "bp",
+    searchTerm: "high blood pressure",
+    patterns: [/\b(blood\s*pressure|hypertension|high\s*bp|low\s*bp)\b/i, /બ્લડ\s*પ્રેશર|બીપી/, /ब्लड\s*प्रेशर|बीपी/],
+  },
+  {
+    key: "fatigue",
+    searchTerm: "fatigue",
+    patterns: [/\b(fatigue|tired|tiredness|weakness)\b/i, /થાક|નબળાઈ/, /थकान|कमजोरी/],
+  },
+  {
+    key: "allergy",
+    searchTerm: "allergy",
+    patterns: [/\b(allergy|allergies|rash|sneezing)\b/i, /એલર્જી|છીંક/, /एलर्जी|छींक/],
+  },
+  {
+    key: "backpain",
+    searchTerm: "back pain",
+    patterns: [/\b(back\s*pain|backache|neck\s*pain)\b/i, /કમરનો\s*દુખાવો|કમર\s*દુખ/, /कमर\s*दर्द|पीठ\s*दर्द/],
+  },
+];
+
 export function classifyPatientQuestion(question: string): AssistantIntent {
   const q = question.trim();
   if (!q) return { kind: "fallback" };
 
+  if (GREETING_PATTERNS.some((re) => re.test(q))) {
+    return { kind: "greeting" };
+  }
   if (EMERGENCY_PATTERNS.some((re) => re.test(q))) {
     return { kind: "emergency" };
   }
@@ -156,6 +247,11 @@ export function classifyPatientQuestion(question: string): AssistantIntent {
   for (const entry of TOPIC_PATTERNS) {
     if (entry.patterns.some((re) => re.test(q))) {
       return { kind: "medlineplus_topic", code: entry.code };
+    }
+  }
+  for (const entry of SYMPTOM_PATTERNS) {
+    if (entry.patterns.some((re) => re.test(q))) {
+      return { kind: "symptom_topic", key: entry.key, searchTerm: entry.searchTerm };
     }
   }
   return { kind: "fallback" };
@@ -203,6 +299,18 @@ export async function answerPatientQuestion(params: {
   const lngOpt = { ns: "common", lng: lang };
   const intent = classifyPatientQuestion(question);
 
+  if (intent.kind === "greeting") {
+    return {
+      kind: "greeting",
+      text: t("assistant.greetingReply", lngOpt),
+      followUps: [
+        t("assistant.followUps.headacheQuestion", lngOpt),
+        t("assistant.followUps.explainCbc", lngOpt),
+        t("assistant.followUps.checkReport", lngOpt),
+      ],
+    };
+  }
+
   if (intent.kind === "emergency") {
     return {
       kind: "emergency",
@@ -215,6 +323,10 @@ export async function answerPatientQuestion(params: {
     return {
       kind: "medical_advice",
       text: t("assistant.adviceReply", lngOpt),
+      followUps: [
+        t("assistant.followUps.explainCbc", lngOpt),
+        t("assistant.followUps.checkReport", lngOpt),
+      ],
     };
   }
 
@@ -224,6 +336,7 @@ export async function answerPatientQuestion(params: {
       return {
         kind: "personal_report",
         text: t("assistant.reportNotFound", lngOpt),
+        followUps: [t("assistant.followUps.explainCbc", lngOpt)],
       };
     }
     const { report, row } = match;
@@ -235,6 +348,10 @@ export async function answerPatientQuestion(params: {
       kind: "personal_report",
       title: report.testName,
       text: `${t("assistant.reportAnswerPrefix", lngOpt)}: ${row.analyte} = ${row.value} ${row.unit}${flagText}${rangeText}.`,
+      followUps: [
+        t("assistant.followUps.explainCbc", lngOpt),
+        t("assistant.followUps.seeDoctor", lngOpt),
+      ],
     };
   }
 
@@ -266,11 +383,58 @@ export async function answerPatientQuestion(params: {
       linkUrl: apiInfo?.url ?? DEFAULT_URLS[intent.code],
       linkLabel: t("assistant.readFullPage", lngOpt),
       offlineNote: isOffline ? t("assistant.offlineNote", lngOpt) : undefined,
+      followUps: [
+        t("assistant.followUps.checkReport", lngOpt),
+        t("assistant.followUps.headacheQuestion", lngOpt),
+      ],
+    };
+  }
+
+  if (intent.kind === "symptom_topic") {
+    const localTitle = t(`assistant.symptoms.${intent.key}.title`, lngOpt);
+    const localSummary = t(`assistant.symptoms.${intent.key}.summary`, lngOpt);
+    const token = getAccessToken();
+
+    let topicInfo: MedlinePlusTopicSearchResponse | null = null;
+    if (token) {
+      try {
+        topicInfo = await apiClient.get<MedlinePlusTopicSearchResponse>(
+          `/reports/medlineplus-topic?term=${encodeURIComponent(intent.searchTerm)}`,
+          token
+        );
+      } catch {
+        topicInfo = null;
+      }
+    }
+
+    const useEnglishLive = lang === "en-IN" && topicInfo?.source === "medlineplus" && topicInfo.summary;
+    const isOffline = !topicInfo || topicInfo.source === "offline";
+
+    return {
+      kind: "symptom_topic",
+      title: useEnglishLive && topicInfo ? topicInfo.title : localTitle,
+      text: useEnglishLive && topicInfo?.summary ? topicInfo.summary : localSummary,
+      attribution: topicInfo?.attribution ?? t("assistant.sourceCredit", lngOpt),
+      linkUrl:
+        topicInfo?.url ??
+        `https://medlineplus.gov/search/?query=${encodeURIComponent(intent.searchTerm)}`,
+      linkLabel: t("assistant.readFullPage", lngOpt),
+      offlineNote: isOffline ? t("assistant.symptomOfflineFallback", lngOpt) : undefined,
+      followUps: [
+        t("assistant.followUps.seeDoctor", lngOpt),
+        t("assistant.followUps.explainCbc", lngOpt),
+        t("assistant.followUps.feverQuestion", lngOpt),
+      ],
     };
   }
 
   return {
     kind: "fallback",
     text: t("assistant.fallbackReply", lngOpt),
+    followUps: [
+      t("assistant.followUps.headacheQuestion", lngOpt),
+      t("assistant.followUps.feverQuestion", lngOpt),
+      t("assistant.followUps.explainCbc", lngOpt),
+    ],
   };
 }

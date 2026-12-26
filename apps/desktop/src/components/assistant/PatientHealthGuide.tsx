@@ -29,6 +29,8 @@ interface ChatMessage {
 }
 
 const CHIP_KEYS = [
+  "headache",
+  "fever",
   "cbc",
   "bmp",
   "cholesterol",
@@ -229,6 +231,22 @@ export function PatientHealthGuide({ facilityId }: PatientHealthGuideProps) {
                             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                           </a>
                         )}
+                      </div>
+                    )}
+
+                    {m.reply?.followUps && m.reply.followUps.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {m.reply.followUps.map((fq) => (
+                          <button
+                            key={fq}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void submitQuestion(fq)}
+                            className="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-action hover:border-action hover:bg-action-soft transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:opacity-50"
+                          >
+                            {fq}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>

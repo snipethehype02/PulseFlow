@@ -180,3 +180,117 @@ export async function fetchMedlinePlusTopic(
     };
   }
 }
+
+export interface MedlinePlusTopicSearchInfo {
+  term: string;
+  title: string;
+  summary: string | null;
+  url: string;
+  attribution: string;
+  source: "medlineplus" | "offline";
+  cached: boolean;
+}
+
+const healthTopicCache = new Map<
+  string,
+  { info: Omit<MedlinePlusTopicSearchInfo, "cached">; expiresAt: number }
+>();
+
+export function clearMedlinePlusTopicCache(): void {
+  healthTopicCache.clear();
+}
+
+export function sanitizePublicTopicTerm(raw: string): string | null {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned || cleaned.length < 2 || cleaned.length > 40) return null;
+  return cleaned;
+}
+
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+/**
+ * Fetches a plain-language health topic summary from MedlinePlus Health Topics
+ * web service (`wsearch.nlm.nih.gov`). Accepts only sanitized public topic words.
+ */
+export async function fetchMedlinePlusHealthTopic(
+  rawTerm: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<MedlinePlusTopicSearchInfo | null> {
+  const term = sanitizePublicTopicTerm(rawTerm);
+  if (!term) return null;
+
+  const now = Date.now();
+  const cachedEntry = healthTopicCache.get(term);
+  if (cachedEntry && cachedEntry.expiresAt > now) {
+    return { ...cachedEntry.info, cached: true };
+  }
+
+  const fallbackUrl = `https://medlineplus.gov/search/?query=${encodeURIComponent(term)}`;
+  const endpoint =
+    `https://wsearch.nlm.nih.gov/ws/query` +
+    `?db=healthTopics&term=${encodeURIComponent(term)}&retmax=1`;
+
+  try {
+    const res = await fetchImpl(endpoint, {
+      method: "GET",
+      headers: { Accept: "application/xml, text/xml" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      throw new Error(`MedlinePlus search HTTP ${res.status}`);
+    }
+
+    const xml = await res.text();
+    const docMatch = xml.match(/<document\b[^>]*\burl="([^"]+)"[^>]*>([\s\S]*?)<\/document>/i);
+    if (!docMatch) {
+      throw new Error("No matching MedlinePlus health topic");
+    }
+
+    const url = decodeXmlEntities(docMatch[1] ?? fallbackUrl);
+    const body = docMatch[2] ?? "";
+    const titleMatch = body.match(/<content\b[^>]*name="title"[^>]*>([\s\S]*?)<\/content>/i);
+    const summaryMatch = body.match(/<content\b[^>]*name="FullSummary"[^>]*>([\s\S]*?)<\/content>/i);
+
+    const rawTitle = decodeXmlEntities(titleMatch?.[1] ?? term);
+    const title = rawTitle.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() || term;
+    const rawSummary = decodeXmlEntities(summaryMatch?.[1] ?? "");
+    const summary = simplifyMedlinePlusHtml(rawSummary, 340) || null;
+
+    const info: Omit<MedlinePlusTopicSearchInfo, "cached"> = {
+      term,
+      title,
+      summary,
+      url,
+      attribution: MEDLINEPLUS_ATTRIBUTION,
+      source: summary ? "medlineplus" : "offline",
+    };
+
+    if (summary) {
+      healthTopicCache.set(term, { info, expiresAt: now + CACHE_TTL_MS });
+    }
+
+    return { ...info, cached: false };
+  } catch {
+    return {
+      term,
+      title: term.replace(/\b\w/g, (c) => c.toUpperCase()),
+      summary: null,
+      url: fallbackUrl,
+      attribution: MEDLINEPLUS_ATTRIBUTION,
+      source: "offline",
+      cached: false,
+    };
+  }
+}

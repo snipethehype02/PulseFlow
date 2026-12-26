@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../apps/api/src/app.js";
 import {
   clearMedlinePlusCache,
+  clearMedlinePlusTopicCache,
+  fetchMedlinePlusHealthTopic,
   fetchMedlinePlusTopic,
   simplifyMedlinePlusHtml,
 } from "../../apps/api/src/modules/reports/medlineplus.js";
@@ -169,6 +171,80 @@ describe("3-language patient assistant intent routing", () => {
       kind: "medlineplus_topic",
       code: "10839-9",
     });
+    expect(classifyPatientQuestion("hello")).toEqual({ kind: "greeting" });
+    expect(classifyPatientQuestion("I have a headache")).toEqual({
+      kind: "symptom_topic",
+      key: "headache",
+      searchTerm: "headache",
+    });
+    expect(classifyPatientQuestion("મને માથાનો દુખાવો છે")).toEqual({
+      kind: "symptom_topic",
+      key: "headache",
+      searchTerm: "headache",
+    });
+    expect(classifyPatientQuestion("मुझे बुखार है")).toEqual({
+      kind: "symptom_topic",
+      key: "fever",
+      searchTerm: "fever",
+    });
+  });
+});
+
+describe("MedlinePlus Health Topics search & endpoint", () => {
+  beforeEach(() => {
+    clearMedlinePlusTopicCache();
+  });
+
+  it("parses MedlinePlus XML health topic and caches it for 24h", async () => {
+    const mockXmlFetch = vi.fn(async () => {
+      return new Response(
+        `<?xml version="1.0" encoding="UTF-8"?>
+        <nlmSearchResult>
+          <list>
+            <document url="https://medlineplus.gov/headache.html">
+              <content name="title">&lt;span class="qt0"&gt;Headache&lt;/span&gt;</content>
+              <content name="FullSummary">&lt;p&gt;Almost everyone has had a headache.&lt;/p&gt;</content>
+            </document>
+          </list>
+        </nlmSearchResult>`,
+        { status: 200, headers: { "content-type": "application/xml" } }
+      );
+    }) as unknown as typeof fetch;
+
+    const first = await fetchMedlinePlusHealthTopic("headache", mockXmlFetch);
+    expect(first?.source).toBe("medlineplus");
+    expect(first?.title).toBe("Headache");
+    expect(first?.summary).toContain("Almost everyone has had a headache.");
+    expect(first?.cached).toBe(false);
+
+    const second = await fetchMedlinePlusHealthTopic("headache", mockXmlFetch);
+    expect(second?.cached).toBe(true);
+    expect(mockXmlFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("validates topic terms on GET /reports/medlineplus-topic", async () => {
+    const app = await buildApp();
+    try {
+      const signIn = await app.inject({
+        method: "POST",
+        url: "/auth/dev-signin",
+        payload: {
+          role: "patient_assisted",
+          facilityId: "00000000-0000-4000-8000-000000000101",
+        },
+      });
+      const token = signIn.json().accessToken;
+
+      const bad = await app.inject({
+        method: "GET",
+        url: "/reports/medlineplus-topic?term=12345",
+        headers: { authorization: `Bearer ${token}` },
+      });
+      expect(bad.statusCode).toBe(400);
+      expect(bad.json().code).toBe("INVALID_TOPIC_TERM");
+    } finally {
+      await app.close();
+    }
   });
 });
 

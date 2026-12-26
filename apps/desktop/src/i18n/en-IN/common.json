@@ -286,13 +286,24 @@
     "adviceReply": "I cannot give medical advice or recommend medicines or doses. Please ask your doctor or care team before starting or changing any treatment.",
     "reportNotFound": "I couldn't find a released report matching that test yet. Please check back after your report is released or ask your care desk.",
     "reportAnswerPrefix": "From your released report",
-    "fallbackReply": "I can explain what a Complete Blood Count (CBC), Basic Metabolic Panel (BMP), or Cholesterol test is, or look up your released report values. Try one of the quick questions below!",
+    "fallbackReply": "I can explain lab tests (CBC, BMP, Cholesterol, HbA1c, Liver Panel, CRP, Troponin), everyday topics like headache or fever via MedlinePlus, or look up your released report. Tap a chip or ask in English, ગુજરાતી, or हिन्दी!",
+    "greetingReply": "Hi! I'm your Virelon Health Guide. You can ask me about everyday symptoms (like headache, fever, or cough), lab tests, or your released reports. What would you like to check?",
+    "symptomOfflineFallback": "Showing a local plain-language overview. For a full guide, check with your doctor or care team when online.",
+    "followUps": {
+      "explainCbc": "What is a blood count?",
+      "checkReport": "What was my haemoglobin?",
+      "feverQuestion": "What causes a fever?",
+      "headacheQuestion": "What is a headache?",
+      "seeDoctor": "Should I take medicine?"
+    },
     "chips": {
       "cbc": "What is a blood count?",
       "bmp": "What is a metabolic panel?",
       "cholesterol": "What is a cholesterol test?",
       "hba1c": "What is an HbA1c test?",
       "lft": "What is a liver panel?",
+      "headache": "I have a headache",
+      "fever": "What causes a fever?",
       "myResult": "What was my haemoglobin?",
       "advice": "Should I take iron?",
       "emergency": "I have chest pain"
@@ -325,6 +336,48 @@
       "10839-9": {
         "title": "Troponin Test",
         "summary": "A troponin test measures a protein released into the blood when heart muscle is injured. Doctors often use it to check for a heart attack or other heart strain."
+      }
+    },
+    "symptoms": {
+      "headache": {
+        "title": "Headache",
+        "summary": "A headache is pain or discomfort in the head or neck, most often caused by tension, stress, dehydration, or sinus pressure. Rest and hydration often help mild headaches; see a doctor if it is sudden, severe, or persistent."
+      },
+      "fever": {
+        "title": "Fever",
+        "summary": "A fever is a temporary rise in body temperature, usually a sign that your immune system is fighting an infection. Drink plenty of fluids, rest, and contact a doctor if the fever is very high or lasts more than a couple of days."
+      },
+      "cough": {
+        "title": "Cough & Cold",
+        "summary": "A cough helps clear mucus or irritants from your airways and is often linked to a viral cold or allergy. Warm fluids and rest can ease discomfort; seek medical care if it lasts over two weeks or comes with breathing trouble."
+      },
+      "stomach": {
+        "title": "Stomach Pain",
+        "summary": "Mild abdominal discomfort is often related to indigestion, gas, or a brief stomach upset. Stay hydrated with small sips of water and see a clinician if pain is severe, sharp, or accompanied by fever."
+      },
+      "dizziness": {
+        "title": "Dizziness",
+        "summary": "Dizziness can make you feel lightheaded or unsteady and is commonly triggered by dehydration, standing up quickly, or low blood sugar. Sit or lie down safely and ask a doctor if it keeps happening."
+      },
+      "diabetes": {
+        "title": "Diabetes & Blood Sugar",
+        "summary": "Diabetes affects how your body turns food into energy and regulates blood glucose. Regular monitoring (such as HbA1c tests), balanced meals, and doctor-guided care help keep blood sugar steady."
+      },
+      "bp": {
+        "title": "Blood Pressure",
+        "summary": "Blood pressure measures the force of blood pushing against artery walls. Keeping it in a healthy range through regular checks and your clinician's guidance protects heart and kidney health."
+      },
+      "fatigue": {
+        "title": "Fatigue & Tiredness",
+        "summary": "Ongoing tiredness can stem from poor sleep, stress, dehydration, or low iron or vitamin levels. A doctor can check whether a simple blood test like a CBC is helpful."
+      },
+      "allergy": {
+        "title": "Allergies",
+        "summary": "Allergies happen when your immune system reacts to pollen, dust, foods, or other triggers, causing sneezing, itching, or watery eyes. A clinician can help identify triggers and safe relief."
+      },
+      "backpain": {
+        "title": "Back Pain",
+        "summary": "Back pain often comes from muscle strain, posture, or prolonged sitting. Gentle movement and ergonomic support can help; consult a doctor if pain radiates down your leg or causes numbness."
       }
     }
   }
