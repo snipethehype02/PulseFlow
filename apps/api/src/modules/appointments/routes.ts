@@ -626,4 +626,157 @@ export const appointmentRoutes: FastifyPluginAsync = async (app) => {
       }
     }
   );
+
+  // ─── PATCH /appointments/:id/undo-checkin ─────────────────────────────────
+  app.patch(
+    "/:id/undo-checkin",
+    {
+      preHandler: [app.requireRole("reception")],
+      schema: {
+        tags: ["appointments"],
+        summary: "Undo accidental check-in (returns appointment to scheduled)",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const appt = workflowStore.findAppointment(id);
+      if (!appt) {
+        return reply.status(404).send({
+          code: "APPOINTMENT_NOT_FOUND",
+          message: "Appointment not found.",
+          correlationId: req.id,
+        });
+      }
+      if (appt.status !== "checked_in") {
+        return reply.status(409).send({
+          code: "INVALID_STATUS_TRANSITION",
+          message: `Cannot undo check-in from '${appt.status}'.`,
+          correlationId: req.id,
+        });
+      }
+
+      appt.status = "scheduled";
+      appt.checkedInAt = null;
+      appt.version += 1;
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "appointment.undo_checkin", "success");
+      return { appointment: appt };
+    }
+  );
+
+  // ─── PATCH /appointments/:id/missed ───────────────────────────────────────
+  app.patch(
+    "/:id/missed",
+    {
+      preHandler: [app.requireRole("reception")],
+      schema: {
+        tags: ["appointments"],
+        summary: "Mark a scheduled appointment as missed / no-show",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const appt = workflowStore.findAppointment(id);
+      if (!appt) {
+        return reply.status(404).send({
+          code: "APPOINTMENT_NOT_FOUND",
+          message: "Appointment not found.",
+          correlationId: req.id,
+        });
+      }
+      if (appt.status !== "scheduled") {
+        return reply.status(409).send({
+          code: "INVALID_STATUS_TRANSITION",
+          message: `Cannot mark missed from '${appt.status}'.`,
+          correlationId: req.id,
+        });
+      }
+
+      appt.status = "no_show";
+      appt.version += 1;
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "appointment.missed", "success");
+      return { appointment: appt };
+    }
+  );
+
+  // ─── Visit Billing (Reception & Operations) ───────────────────────────────
+  app.get(
+    "/bills",
+    {
+      preHandler: [app.requireRole("reception", "operations")],
+      schema: {
+        tags: ["appointments"],
+        summary: "List visit bills for today",
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (req) => ({
+      items: workflowStore.listBills(req.staff.facilityId),
+    })
+  );
+
+  app.post(
+    "/bills/:id/pay",
+    {
+      preHandler: [app.requireRole("reception")],
+      schema: {
+        tags: ["appointments"],
+        summary: "Mark a visit bill as paid",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const bill = workflowStore.findBill(id);
+      if (!bill) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Bill not found.", correlationId: req.id });
+      }
+      bill.status = "paid";
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "bill.pay", "success");
+      return { bill };
+    }
+  );
+
+  app.post(
+    "/bills/:id/cancel",
+    {
+      preHandler: [app.requireRole("reception")],
+      schema: {
+        tags: ["appointments"],
+        summary: "Cancel a visit bill",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const bill = workflowStore.findBill(id);
+      if (!bill) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Bill not found.", correlationId: req.id });
+      }
+      bill.status = "cancelled";
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "bill.cancel", "success");
+      return { bill };
+    }
+  );
 };

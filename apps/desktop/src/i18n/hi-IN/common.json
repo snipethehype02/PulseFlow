@@ -101,6 +101,8 @@
     "reception": "रिसेप्शन",
     "doctor": "क्लिनिक",
     "laboratory": "लैब",
+    "pharmacy": "फ़ार्मेसी",
+    "patientPortal": "मरीज़ पोर्टल",
     "operations": "ऑपरेशन्स",
     "designSystem": "घटक",
     "help": "सहायता"
@@ -398,5 +400,106 @@
     "medicationsTitle": "दवा निर्देश",
     "actionsTitle": "छोटे कदम जो आप अपना सकते हैं",
     "tryAnother": "दूसरी फ़ाइल जांचें"
+  },
+  "pharmacy": {
+    "title": "फ़ार्मेसी और वितरण",
+    "handOverTitle": "प्रिस्क्रिप्शन वितरण कतार",
+    "handOverBtn": "दवा सौंपें",
+    "handedOver": "सौंप दी गई",
+    "pending": "लंबित",
+    "stockTitle": "दवा स्टॉक इन्वेंटरी",
+    "lowStock": "कम स्टॉक",
+    "inStock": "स्टॉक में",
+    "addMedicine": "दवा जोड़ें",
+    "medicineName": "दवा का नाम",
+    "strength": "मात्रा",
+    "quantity": "संख्या",
+    "batch": "बैच",
+    "expiry": "समाप्ति",
+    "expiringSoon": "शीघ्र समाप्त",
+    "askDoctor": "डॉक्टर से पूछें",
+    "askDoctorPlaceholder": "खुराक या एलर्जी स्पष्ट करें...",
+    "sendQuery": "प्रश्न भेजें",
+    "querySent": "डॉक्टर को भेजा गया"
+  },
+  "patientPortal": {
+    "title": "मरीज़ सेल्फ-सर्विस",
+    "nexusCardTitle": "डिजिटल नेक्सस ID",
+    "nexusCardHint": "तेज़ चेक-इन के लिए रिसेप्शन पर यह QR पास दिखाएं।",
+    "doseTrackerTitle": "आज का डोज़ ट्रैकर",
+    "doseTaken": "ली गई",
+    "doseDue": "बाकी",
+    "releasedReportsTitle": "मेरी जारी की गई रिपोर्ट्स",
+    "noReleasedReports": "अभी कोई जारी की गई रिपोर्ट नहीं है।"
+  },
+  "notifications": {
+    "title": "सूचनाएँ",
+    "markAllRead": "सभी पढ़ा हुआ मानें",
+    "empty": "कोई नई सूचना नहीं है।"
+  },
+  "lockScreen": {
+    "lockBtn": "लॉक",
+    "title": "वर्कस्टेशन लॉक है",
+    "subtitle": "दूर जाते समय क्लिनिकल डेटा सुरक्षित रूप से छिपाया गया है।",
+    "unlockBtn": "सत्र अनलॉक करें"
+  },
+  "billing": {
+    "title": "विज़िट बिलिंग और रसीदें",
+    "markPaid": "भुगतान दर्ज करें",
+    "cancelBill": "रद्द करें",
+    "paid": "भुगतान हुआ",
+    "unpaid": "बाकी",
+    "cancelled": "रद्द",
+    "undoCheckIn": "चेक-इन वापस लें",
+    "markMissed": "अनुपस्थित करें"
+  },
+  "carePlan": {
+    "title": "संरचित केयर प्लान",
+    "medicine": "दवा",
+    "schedule": "शेड्यूल (उदा. BD भोजन के बाद)",
+    "followUpDays": "फ़ॉलो-अप (दिन)",
+    "addPlan": "केयर प्लान में जोड़ें"
+  },
+  "careLine": {
+    "title": "केयर लाइन — आपकी देखभाल अभी किसके पास है",
+    "patient": "आप",
+    "reception": "रिसेप्शन",
+    "lab": "लैब",
+    "doctor": "डॉक्टर",
+    "pharmacy": "फ़ार्मेसी",
+    "activeNow": "सक्रिय"
+  },
+  "family": {
+    "title": "परिवार और केयरगिवर एक्सेस",
+    "subtitle": "सीमित समय के लिए विज़िट व डोज़ साझा करें — कभी भी बंद करें।",
+    "caregiverName": "केयरगिवर का नाम",
+    "relation": "रिश्ता",
+    "durationDays": "दिन",
+    "grantBtn": "एक्सेस दें",
+    "revokeBtn": "रद्द करें",
+    "revoked": "रद्द किया गया",
+    "active": "सक्रिय",
+    "accessLogTitle": "मेरे रिकॉर्ड किसने खोले"
+  },
+  "seal": {
+    "verifyBtn": "सील सत्यापित करें",
+    "verified": "सील वैध है",
+    "invalid": "छेड़छाड़ चेतावनी",
+    "explainBtn": "टेस्ट समझें",
+    "explainTitle": "सरल भाषा में टेस्ट जानकारी",
+    "sourceNote": "स्रोत: MedlinePlus (U.S. National Library of Medicine) — केवल सार्वजनिक टेस्ट कोड भेजा जाता है।"
+  },
+  "criticalHold": {
+    "banner": "गंभीर लैब होल्ड — डॉक्टर की स्वीकृति आवश्यक",
+    "holdBadge": "डॉक्टर स्वीकृति शेष",
+    "ackBtn": "गंभीर परिणाम स्वीकार करें",
+    "ackedBadge": "डॉक्टर द्वारा स्वीकृत",
+    "releaseBlocked": "डॉक्टर स्वीकृति तक रोका गया"
+  },
+  "queueImpact": {
+    "title": "प्रतीक्षा समय प्रभाव (दोनों पक्ष)",
+    "movesSooner": "जल्दी होगा",
+    "waitsLonger": "अधिक प्रतीक्षा",
+    "unchanged": "कुल लैब प्रोसेसिंग समय समान रहता है।"
   }
 }

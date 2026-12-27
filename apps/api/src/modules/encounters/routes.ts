@@ -75,4 +75,89 @@ export const encounterRoutes: FastifyPluginAsync = async (app) => {
       return reply.status(201).send(response);
     }
   );
+
+  // GET /encounters/:id/care-plan — list structured care plan entries
+  app.get(
+    "/:id/care-plan",
+    {
+      preHandler: [app.requireRole("doctor", "patient_assisted")],
+      schema: {
+        tags: ["encounters"],
+        summary: "List care plan items for an encounter",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const encounter = workflowStore.findEncounter(id, req.staff.facilityId);
+      if (!encounter) {
+        return reply.status(404).send({
+          code: "NOT_FOUND",
+          message: "Encounter not found in this facility.",
+          correlationId: req.id,
+        });
+      }
+      return { items: workflowStore.listCarePlans(encounter.id) };
+    }
+  );
+
+  // POST /encounters/:id/care-plan — add medication + follow-up plan (doctor only)
+  app.post(
+    "/:id/care-plan",
+    {
+      preHandler: [app.requireRole("doctor")],
+      schema: {
+        tags: ["encounters"],
+        summary: "Add structured care plan item to an encounter",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+        body: {
+          type: "object",
+          required: ["medicine", "schedule", "followUpDays"],
+          properties: {
+            medicine: { type: "string", minLength: 1, maxLength: 160 },
+            schedule: { type: "string", minLength: 1, maxLength: 120 },
+            followUpDays: { type: "integer", minimum: 1, maximum: 365 },
+            instructions: { type: "string", maxLength: 500, default: "" },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const { medicine, schedule, followUpDays, instructions = "" } = req.body as {
+        medicine: string;
+        schedule: string;
+        followUpDays: number;
+        instructions?: string;
+      };
+
+      const encounter = workflowStore.findEncounter(id, req.staff.facilityId);
+      if (!encounter) {
+        return reply.status(404).send({
+          code: "NOT_FOUND",
+          message: "Encounter not found in this facility.",
+          correlationId: req.id,
+        });
+      }
+
+      const item = workflowStore.addCarePlan(encounter.id, {
+        medicine: medicine.trim(),
+        schedule: schedule.trim(),
+        followUpDays,
+        instructions: instructions.trim(),
+      });
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "encounter.care_plan_add", "success");
+      return reply.status(201).send({ item });
+    }
+  );
 };

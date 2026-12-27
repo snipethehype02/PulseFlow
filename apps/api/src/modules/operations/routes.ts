@@ -66,4 +66,37 @@ export const operationsRoutes: FastifyPluginAsync = async (app) => {
       nextCursor: null,
     })
   );
+
+  // GET /operations/notifications — in-app notifications for signed-in staff
+  app.get(
+    "/notifications",
+    {
+      preHandler: [app.authenticate],
+      schema: {
+        tags: ["operations"],
+        summary: "List facility notifications",
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (req) => ({
+      items: workflowStore.listNotifications(req.staff.facilityId),
+    })
+  );
+
+  // POST /operations/notifications/read — mark all notifications read
+  app.post(
+    "/notifications/read",
+    {
+      preHandler: [app.authenticate],
+      schema: {
+        tags: ["operations"],
+        summary: "Mark all facility notifications as read",
+        security: [{ bearerAuth: [] }],
+      },
+    },
+    async (req) => {
+      workflowStore.markAllNotificationsRead(req.staff.facilityId);
+      return { ok: true };
+    }
+  );
 };

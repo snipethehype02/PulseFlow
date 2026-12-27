@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CalendarCheck,
@@ -7,9 +8,12 @@ import {
   CheckCircle2,
   Clock,
   KeyRound,
+  Receipt,
+  RotateCcw,
   Search,
   UserCheck,
   Users,
+  XCircle,
 } from "lucide-react";
 import {
   Badge,
@@ -32,7 +36,10 @@ import {
   TableRow,
 } from "@virelon/ui";
 import { formatNumber, formatTime } from "@virelon/localization";
+import { apiClient } from "../../lib/apiClient";
+import { getAccessToken } from "../../lib/useAuth";
 import { mapApiErrorToMessage } from "../../lib/errorMapper";
+import { useVisitBills } from "../../lib/queries/pharmacy";
 import { useDebouncedValue } from "../../lib/useDebouncedValue";
 import {
   useAppointmentSlots,
@@ -51,6 +58,8 @@ interface ReceptionWorkspaceProps {
 
 export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
   const { t, i18n } = useTranslation(["reception", "common"]);
+  const queryClient = useQueryClient();
+  const billsQuery = useVisitBills(facilityId);
 
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebouncedValue(query, 280);
@@ -478,16 +487,52 @@ export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
                     <TableCell>
                       <div className="flex flex-wrap gap-1.5">
                         {appt.status === "scheduled" ? (
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            leftIcon={<KeyRound className="h-4 w-4" />}
-                            onClick={() => void handleIssueCode(appt)}
-                          >
-                            {t("issueCode", { ns: "reception" })}
-                          </Button>
+                          <>
+                            <Button
+                              size="sm"
+                              variant="primary"
+                              leftIcon={<KeyRound className="h-4 w-4" />}
+                              onClick={() => void handleIssueCode(appt)}
+                            >
+                              {t("issueCode", { ns: "reception" })}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              leftIcon={<XCircle className="h-4 w-4" />}
+                              onClick={() => {
+                                const token = getAccessToken() ?? undefined;
+                                void apiClient
+                                  .patch(`/appointments/${encodeURIComponent(appt.id)}/missed`, {}, token)
+                                  .then(() => queryClient.invalidateQueries({ queryKey: ["reception", "appointments", facilityId] }))
+                                  .catch(() => undefined);
+                              }}
+                            >
+                              {t("billing.markMissed", { ns: "common" })}
+                            </Button>
+                          </>
+                        ) : appt.status === "checked_in" ? (
+                          <>
+                            <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
+                              {t(`status.${appt.status}`, { ns: "common" })}
+                            </Badge>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+                              onClick={() => {
+                                const token = getAccessToken() ?? undefined;
+                                void apiClient
+                                  .patch(`/appointments/${encodeURIComponent(appt.id)}/undo-checkin`, {}, token)
+                                  .then(() => queryClient.invalidateQueries({ queryKey: ["reception", "appointments", facilityId] }))
+                                  .catch(() => undefined);
+                              }}
+                            >
+                              {t("billing.undoCheckIn", { ns: "common" })}
+                            </Button>
+                          </>
                         ) : (
-                          <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
+                          <Badge variant="neutral">
                             {t(`status.${appt.status}`, { ns: "common" })}
                           </Badge>
                         )}
@@ -498,6 +543,75 @@ export function ReceptionWorkspace({ facilityId }: ReceptionWorkspaceProps) {
               )}
             </TableBody>
           </Table>
+        </CardContent>
+      </Card>
+
+      {/* Visit Billing & Receipts */}
+      <Card>
+        <CardHeader className="mb-3">
+          <CardTitle className="flex items-center gap-2">
+            <Receipt className="h-4 w-4 text-action" aria-hidden="true" />
+            <span>{t("billing.title", { ns: "common" })}</span>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2.5">
+          {(billsQuery.data?.items ?? []).map((bill) => (
+            <div
+              key={bill.id}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3"
+            >
+              <div className="flex flex-col gap-0.5 min-w-0">
+                <span className="text-sm font-bold text-ink">
+                  {bill.patientLabel} · ₹{bill.amountInr}
+                </span>
+                <span className="text-xs text-ink2">{bill.description}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge
+                  variant={
+                    bill.status === "paid"
+                      ? "success"
+                      : bill.status === "cancelled"
+                        ? "neutral"
+                        : "urgent"
+                  }
+                  size="sm"
+                >
+                  {t(`billing.${bill.status}`, { ns: "common" })}
+                </Badge>
+                {bill.status === "unpaid" && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      onClick={() => {
+                        const token = getAccessToken() ?? undefined;
+                        void apiClient
+                          .post(`/appointments/bills/${encodeURIComponent(bill.id)}/pay`, {}, token)
+                          .then(() => queryClient.invalidateQueries({ queryKey: ["reception", "bills", facilityId] }))
+                          .catch(() => undefined);
+                      }}
+                    >
+                      {t("billing.markPaid", { ns: "common" })}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const token = getAccessToken() ?? undefined;
+                        void apiClient
+                          .post(`/appointments/bills/${encodeURIComponent(bill.id)}/cancel`, {}, token)
+                          .then(() => queryClient.invalidateQueries({ queryKey: ["reception", "bills", facilityId] }))
+                          .catch(() => undefined);
+                      }}
+                    >
+                      {t("billing.cancelBill", { ns: "common" })}
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
 

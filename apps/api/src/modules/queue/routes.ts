@@ -36,6 +36,46 @@ export const queueRoutes: FastifyPluginAsync = async (app) => {
     }
   );
 
+  // GET /queue/impact — transparent wait-time tradeoff before changing priority
+  app.get(
+    "/impact",
+    {
+      preHandler: [app.requireRole("doctor", "laboratory", "operations")],
+      schema: {
+        tags: ["queue"],
+        summary: "Simulate wait-time tradeoff across queued samples before changing priority",
+        security: [{ bearerAuth: [] }],
+        querystring: {
+          type: "object",
+          required: ["orderId", "targetPriority"],
+          properties: {
+            orderId: { type: "string", minLength: 1 },
+            targetPriority: { type: "string", enum: ["normal", "urgent", "emergency"] },
+          },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { orderId, targetPriority } = req.query as {
+        orderId: string;
+        targetPriority: PriorityLevel;
+      };
+      const impact = workflowStore.computeQueueImpact(
+        req.staff.facilityId,
+        orderId,
+        targetPriority
+      );
+      if (!impact) {
+        return reply.status(404).send({
+          code: "NOT_FOUND",
+          message: "Active order not found in queue.",
+          correlationId: req.id,
+        });
+      }
+      return impact;
+    }
+  );
+
   // POST /queue/claim-next — transaction/head-checked claim (409 on queue head race)
   app.post(
     "/claim-next",

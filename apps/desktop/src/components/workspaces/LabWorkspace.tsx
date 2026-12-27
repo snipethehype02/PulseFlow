@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Eye, FlaskConical, Search } from "lucide-react";
 import {
+  Badge,
   Button,
   Card,
   CardContent,
@@ -297,35 +298,54 @@ export function LabWorkspace({
           <CardDescription>{t("emergencyDisclaimer", { ns: "reports" })}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2.5">
-          {(reportsQuery.data?.items ?? []).map((rep) => (
-            <div
-              key={rep.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3"
-            >
-              <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="text-sm font-semibold text-ink">{rep.testName}</span>
-                <span className="text-xs text-ink2">
-                  {rep.rows.map((r) => `${r.analyte}: ${r.value} ${r.unit}`).join(" · ")}
-                </span>
+          {(reportsQuery.data?.items ?? []).map((rep) => {
+            const heldForDoctor = Boolean(rep.isCritical && !rep.doctorAcknowledgedAt && rep.status !== "released");
+            return (
+              <div
+                key={rep.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3"
+              >
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold text-ink">{rep.testName}</span>
+                    {heldForDoctor && (
+                      <Badge variant="emergency" size="sm">
+                        {t("criticalHold.holdBadge", { ns: "common" })}
+                      </Badge>
+                    )}
+                    {rep.isCritical && rep.doctorAcknowledgedAt && (
+                      <Badge variant="success" size="sm">
+                        {t("criticalHold.ackedBadge", { ns: "common" })}
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="text-xs text-ink2">
+                    {rep.rows.map((r) => `${r.analyte}: ${r.value} ${r.unit}`).join(" · ")}
+                    {rep.sealCode ? ` · #${rep.sealCode}` : ""}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge
+                    status={rep.status}
+                    label={t(rep.status, { ns: "reports" })}
+                  />
+                  {rep.status === "verified" && (
+                    <Button
+                      size="sm"
+                      variant={heldForDoctor ? "outline" : "primary"}
+                      disabled={heldForDoctor}
+                      loading={releaseReportMutation.isPending}
+                      onClick={() => void releaseReportMutation.mutateAsync(rep.id)}
+                    >
+                      {heldForDoctor
+                        ? t("criticalHold.releaseBlocked", { ns: "common" })
+                        : t("releaseReport", { ns: "laboratory" })}
+                    </Button>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge
-                  status={rep.status}
-                  label={t(rep.status, { ns: "reports" })}
-                />
-                {rep.status === "verified" && (
-                  <Button
-                    size="sm"
-                    variant="primary"
-                    loading={releaseReportMutation.isPending}
-                    onClick={() => void releaseReportMutation.mutateAsync(rep.id)}
-                  >
-                    {t("releaseReport", { ns: "laboratory" })}
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </CardContent>
       </Card>
     </div>

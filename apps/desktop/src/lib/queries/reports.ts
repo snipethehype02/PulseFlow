@@ -17,9 +17,15 @@ export interface FacilityReport {
   orderId: string;
   patientId: string;
   testName: string;
+  loincCode?: string;
   status: "draft" | "verified" | "released";
+  isCritical?: boolean;
+  doctorAcknowledgedAt?: string | null;
+  doctorAcknowledgedBy?: string | null;
   releasedAt: string | null;
   reviewRequestedAt: string | null;
+  sealHash?: string | null;
+  sealCode?: string | null;
   rows: ReportRow[];
 }
 

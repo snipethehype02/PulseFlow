@@ -34,6 +34,8 @@ import {
   type PriorityLevel,
 } from "@virelon/ui";
 import { formatNumber } from "@virelon/localization";
+import { apiClient } from "../../lib/apiClient";
+import { getAccessToken } from "../../lib/useAuth";
 import { mapApiErrorToMessage } from "../../lib/errorMapper";
 import { runSharedTransition } from "../../lib/viewTransition";
 import {
@@ -42,6 +44,11 @@ import {
   useChangeOrderPriority,
   type AssignedEncounter,
 } from "../../lib/queries/doctor";
+import { useReports } from "../../lib/queries/reports";
+import {
+  useAcknowledgeCriticalReport,
+  useQueueImpact,
+} from "../../lib/queries/innovations";
 
 interface DoctorWorkspaceProps {
   facilityId: string;
@@ -52,6 +59,8 @@ const CONSULT_CADENCE_BARS = [42, 68, 56, 84, 62, 74, 48] as const;
 export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
   const { t, i18n } = useTranslation(["doctor", "common"]);
   const encountersQuery = useAssignedEncounters(facilityId);
+  const reportsQuery = useReports(facilityId);
+  const ackCriticalMutation = useAcknowledgeCriticalReport(facilityId);
   const appendNoteMutation = useAppendClinicalNote(facilityId);
   const changePriorityMutation = useChangeOrderPriority(facilityId);
 
@@ -61,7 +70,19 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
   const [sourceDialogOpen, setSourceDialogOpen] = useState(false);
   const [newPriority, setNewPriority] = useState<PriorityLevel>("urgent");
   const [priorityReason, setPriorityReason] = useState("");
+  const [cpMedicine, setCpMedicine] = useState("");
+  const [cpSchedule, setCpSchedule] = useState("");
+  const [cpDays, setCpDays] = useState("7");
+  const [cpSaving, setCpSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const impactQuery = useQueueImpact(
+    priorityDialogOpen ? "ord-6" : null,
+    newPriority
+  );
+  const pendingCriticalReports = (reportsQuery.data?.items ?? []).filter(
+    (r) => r.isCritical && !r.doctorAcknowledgedAt
+  );
 
   const encounters = encountersQuery.data?.items ?? [];
 
@@ -260,6 +281,62 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
               </Button>
             </div>
           </div>
+
+          {/* Structured Care Plan Builder */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink2">
+              {t("carePlan.title", { ns: "common" })}
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <Input
+                label={t("carePlan.medicine", { ns: "common" })}
+                value={cpMedicine}
+                onChange={(e) => setCpMedicine(e.target.value)}
+              />
+              <Input
+                label={t("carePlan.schedule", { ns: "common" })}
+                value={cpSchedule}
+                onChange={(e) => setCpSchedule(e.target.value)}
+              />
+              <Input
+                type="number"
+                label={t("carePlan.followUpDays", { ns: "common" })}
+                value={cpDays}
+                onChange={(e) => setCpDays(e.target.value)}
+              />
+            </div>
+            <div>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={cpSaving}
+                disabled={!cpMedicine.trim() || !cpSchedule.trim()}
+                onClick={() => {
+                  const token = getAccessToken();
+                  setCpSaving(true);
+                  setFeedback(null);
+                  const days = Math.max(1, parseInt(cpDays, 10) || 7);
+                  const req = token
+                    ? apiClient.post(
+                        `/encounters/${encodeURIComponent(selectedEncounter.id)}/care-plan`,
+                        { medicine: cpMedicine.trim(), schedule: cpSchedule.trim(), followUpDays: days },
+                        token
+                      )
+                    : Promise.resolve({ ok: true });
+                  void req
+                    .then(() => {
+                      setCpMedicine("");
+                      setCpSchedule("");
+                      setFeedback({ type: "ok", text: `${t("carePlan.title", { ns: "common" })} — ${t("done", { ns: "common" })}` });
+                    })
+                    .catch((err) => setFeedback({ type: "err", text: mapApiErrorToMessage(err, t) }))
+                    .finally(() => setCpSaving(false));
+                }}
+              >
+                {t("carePlan.addPlan", { ns: "common" })}
+              </Button>
+            </div>
+          </div>
         </div>
 
         {/* Reusable Priority Change Dialog (WP5) */}
@@ -305,6 +382,26 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
               onChange={(e) => setPriorityReason(e.target.value)}
               required
             />
+            {impactQuery.data && impactQuery.data.affected.length > 0 && (
+              <div className="rounded-xl border border-line bg-surface-alt p-3 flex flex-col gap-1.5 text-xs">
+                <span className="font-bold text-ink">
+                  {t("queueImpact.title", { ns: "common" })}
+                </span>
+                {impactQuery.data.affected.slice(0, 4).map((item) => (
+                  <div key={item.id} className="flex items-center justify-between gap-2 text-ink2">
+                    <span>{item.token} · {item.testName}</span>
+                    <span className={item.deltaMin < 0 ? "font-bold text-emerald-600" : "font-bold text-amber-600"}>
+                      {item.deltaMin < 0
+                        ? `${Math.abs(item.deltaMin)} min ${t("queueImpact.movesSooner", { ns: "common" })}`
+                        : `+${item.deltaMin} min ${t("queueImpact.waitsLonger", { ns: "common" })}`}
+                    </span>
+                  </div>
+                ))}
+                <span className="text-[11px] text-ink2">
+                  {t("queueImpact.unchanged", { ns: "common" })}
+                </span>
+              </div>
+            )}
           </div>
         </Dialog>
 
@@ -351,6 +448,35 @@ export function DoctorWorkspace({ facilityId }: DoctorWorkspaceProps) {
 
   return (
     <div className="flex flex-col gap-5 min-w-0">
+      {/* Critical Lab Result Hold-Before-Release Banner */}
+      {pendingCriticalReports.map((rep) => (
+        <div
+          key={rep.id}
+          role="alert"
+          className="rounded-2xl border-2 border-red-500/70 bg-red-50/90 dark:bg-red-950/35 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <AlertTriangle className="h-5 w-5 text-red-600 shrink-0" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-ink">
+                {t("criticalHold.banner", { ns: "common" })} · {rep.testName}
+              </p>
+              <p className="text-xs text-ink2">
+                {rep.rows.map((r) => `${r.analyte}: ${r.value} ${r.unit} [${r.flag ?? "CRIT"}]`).join(" · ")}
+              </p>
+            </div>
+          </div>
+          <Button
+            size="sm"
+            variant="danger"
+            loading={ackCriticalMutation.isPending}
+            onClick={() => void ackCriticalMutation.mutateAsync(rep.id)}
+          >
+            {t("criticalHold.ackBtn", { ns: "common" })}
+          </Button>
+        </div>
+      ))}
+
       {/* Clinic / Doctor Bento Architecture: Review Inbox + Consult Cadence */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 min-w-0">
         <BentoCard tone="frame" className="lg:col-span-6 flex flex-col gap-2.5">

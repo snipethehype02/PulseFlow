@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import { createHash } from "node:crypto";
 
 export type PriorityLevel = "emergency" | "urgent" | "normal";
 export type LabStep =
@@ -47,9 +48,15 @@ export interface ReportRecord {
   orderId: string;
   patientId: string;
   testName: string;
+  loincCode?: string;
   status: "draft" | "verified" | "released";
+  isCritical?: boolean;
+  doctorAcknowledgedAt?: string | null;
+  doctorAcknowledgedBy?: string | null;
   releasedAt: string | null;
   reviewRequestedAt: string | null;
+  sealHash?: string | null;
+  sealCode?: string | null;
   rows: { analyte: string; value: string; unit: string; referenceRange: string | null; flag: string | null }[];
 }
 
@@ -95,6 +102,102 @@ export interface MemoryCheckinToken {
   consumedAt: string | null;
 }
 
+export interface PharmacyStockItem {
+  id: string;
+  facilityId: string;
+  medicineName: string;
+  strength: string;
+  unit: string;
+  quantity: number;
+  reorderLevel: number;
+  batchNumber: string;
+  expiryDate: string;
+}
+
+export interface PharmacyOrder {
+  id: string;
+  facilityId: string;
+  patientLabel: string;
+  prescriptionCode: string;
+  medicineName: string;
+  dosageInstructions: string;
+  quantity: number;
+  status: "pending" | "handed_over";
+  handedOverAt: string | null;
+  allergyWarning?: string | null;
+  doctorQuestion?: string | null;
+  doctorQuestionAt?: string | null;
+}
+
+export interface FamilyGrant {
+  id: string;
+  facilityId: string;
+  caregiverName: string;
+  relation: string;
+  durationDays: number;
+  expiresAt: string;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface RecordAccessEntry {
+  id: string;
+  facilityId: string;
+  actorRole: string;
+  actorLabel: string;
+  reportId: string;
+  testName: string;
+  accessedAt: string;
+}
+
+export interface QueueImpactItem {
+  id: string;
+  token: string;
+  testName: string;
+  beforeWaitMin: number;
+  afterWaitMin: number;
+  deltaMin: number;
+}
+
+export interface QueueImpactResult {
+  orderId: string;
+  targetPriority: PriorityLevel;
+  targetToken: string;
+  minutesPerSample: number;
+  targetDeltaMin: number;
+  affected: QueueImpactItem[];
+}
+
+export interface VisitBill {
+  id: string;
+  facilityId: string;
+  appointmentId: string;
+  patientLabel: string;
+  amountInr: number;
+  description: string;
+  status: "unpaid" | "paid" | "cancelled";
+  createdAt: string;
+}
+
+export interface AppNotification {
+  id: string;
+  facilityId: string;
+  title: string;
+  message: string;
+  severity: "info" | "urgent" | "emergency";
+  read: boolean;
+  createdAt: string;
+}
+
+export interface CarePlanEntry {
+  id: string;
+  medicine: string;
+  schedule: string;
+  followUpDays: number;
+  instructions: string;
+  createdAt: string;
+}
+
 const PRIORITY_RANK: Record<PriorityLevel, number> = {
   emergency: 0,
   urgent: 1,
@@ -112,6 +215,13 @@ class WorkflowMemoryStore {
   private slots: MemorySlot[] = [];
   private appointments: MemoryAppointment[] = [];
   private checkinTokens: MemoryCheckinToken[] = [];
+  private pharmacyStock: PharmacyStockItem[] = [];
+  private pharmacyOrders: PharmacyOrder[] = [];
+  private bills: VisitBill[] = [];
+  private notifications: AppNotification[] = [];
+  private familyGrants: FamilyGrant[] = [];
+  private accessLog: RecordAccessEntry[] = [];
+  private carePlans = new Map<string, CarePlanEntry[]>();
   private idempotency = new Map<string, unknown>();
 
   constructor() {
@@ -145,9 +255,15 @@ class WorkflowMemoryStore {
         orderId: "ord-4",
         patientId: "10000000-0000-4000-8000-000000000001",
         testName: "Glycated Haemoglobin (HbA1c)",
+        loincCode: "4548-4",
         status: "verified",
+        isCritical: false,
+        doctorAcknowledgedAt: null,
+        doctorAcknowledgedBy: null,
         releasedAt: null,
         reviewRequestedAt: null,
+        sealHash: null,
+        sealCode: null,
         rows: [{ analyte: "HbA1c", value: "6.4", unit: "%", referenceRange: "4.0 - 5.6", flag: "H" }],
       },
       {
@@ -156,9 +272,15 @@ class WorkflowMemoryStore {
         orderId: "ord-5",
         patientId: "10000000-0000-4000-8000-000000000001",
         testName: "Liver Function Panel",
+        loincCode: "24325-3",
         status: "released",
+        isCritical: false,
+        doctorAcknowledgedAt: new Date(now - 24 * 60_000).toISOString(),
+        doctorAcknowledgedBy: "Dr. Aarav Mehta",
         releasedAt: new Date(now - 20 * 60_000).toISOString(),
         reviewRequestedAt: null,
+        sealHash: null,
+        sealCode: null,
         rows: [{ analyte: "ALT", value: "24", unit: "U/L", referenceRange: "7 - 56", flag: null }],
       },
       {
@@ -167,12 +289,40 @@ class WorkflowMemoryStore {
         orderId: "ord-2",
         patientId: "10000000-0000-4000-8000-000000000002",
         testName: "Complete Blood Count",
+        loincCode: "58410-2",
         status: "draft",
+        isCritical: false,
+        doctorAcknowledgedAt: null,
+        doctorAcknowledgedBy: null,
         releasedAt: null,
         reviewRequestedAt: null,
+        sealHash: null,
+        sealCode: null,
         rows: [{ analyte: "Haemoglobin", value: "11.2", unit: "g/dL", referenceRange: "12.0 - 15.5", flag: "L" }],
       },
+      {
+        id: "rep-4",
+        facilityId: DEFAULT_FACILITY,
+        orderId: "ord-1",
+        patientId: "10000000-0000-4000-8000-000000000001",
+        testName: "Cardiac Troponin I",
+        loincCode: "10839-9",
+        status: "verified",
+        isCritical: true,
+        doctorAcknowledgedAt: null,
+        doctorAcknowledgedBy: null,
+        releasedAt: null,
+        reviewRequestedAt: null,
+        sealHash: null,
+        sealCode: null,
+        rows: [{ analyte: "Troponin I", value: "0.42", unit: "ng/mL", referenceRange: "0.00 - 0.04", flag: "CRIT" }],
+      },
     ];
+    for (const r of this.reports) {
+      if (r.status === "released") {
+        this.sealReport(r);
+      }
+    }
 
     this.audits = [
       { id: "aud-1", facilityId: DEFAULT_FACILITY, actor: "staff-lab-02", action: "report.release", outcome: "success", timestamp: new Date(now - 3 * 60_000).toISOString() },
@@ -194,6 +344,66 @@ class WorkflowMemoryStore {
       { id: "40000000-0000-4000-8000-000000000004", patientId: "10000000-0000-4000-8000-000000000004", facilityId: DEFAULT_FACILITY, slotId: "20000000-0000-4000-8000-000000000003", doctorId: "30000000-0000-4000-8000-000000000001", status: "scheduled", scheduledAt: new Date(now + 45 * 60_000).toISOString(), checkedInAt: null, completedAt: null, version: 1 },
     ];
     this.checkinTokens = [];
+
+    this.pharmacyStock = [
+      { id: "stk-1", facilityId: DEFAULT_FACILITY, medicineName: "Ferrous Sulfate", strength: "200 mg", unit: "tablets", quantity: 140, reorderLevel: 40, batchNumber: "FS-2026-A4", expiryDate: "2028-03-31" },
+      { id: "stk-2", facilityId: DEFAULT_FACILITY, medicineName: "Metformin", strength: "500 mg", unit: "tablets", quantity: 26, reorderLevel: 35, batchNumber: "MF-2026-B1", expiryDate: "2027-01-18" },
+      { id: "stk-3", facilityId: DEFAULT_FACILITY, medicineName: "Paracetamol", strength: "650 mg", unit: "tablets", quantity: 220, reorderLevel: 50, batchNumber: "PC-2026-C9", expiryDate: "2028-09-15" },
+      { id: "stk-4", facilityId: DEFAULT_FACILITY, medicineName: "Atorvastatin", strength: "10 mg", unit: "tablets", quantity: 84, reorderLevel: 30, batchNumber: "AT-2026-D2", expiryDate: "2027-11-30" },
+    ];
+
+    this.pharmacyOrders = [
+      { id: "rx-1", facilityId: DEFAULT_FACILITY, patientLabel: "Synthetic Patient A", prescriptionCode: "RX-8841", medicineName: "Ferrous Sulfate 200 mg", dosageInstructions: "Once daily after lunch (OD)", quantity: 30, status: "pending", handedOverAt: null, allergyWarning: null, doctorQuestion: null, doctorQuestionAt: null },
+      { id: "rx-2", facilityId: DEFAULT_FACILITY, patientLabel: "Synthetic Patient B", prescriptionCode: "RX-8842", medicineName: "Metformin 500 mg", dosageInstructions: "Twice daily with meals (BD)", quantity: 60, status: "pending", handedOverAt: null, allergyWarning: "Allergy status unknown — confirm before dispensing", doctorQuestion: null, doctorQuestionAt: null },
+      { id: "rx-3", facilityId: DEFAULT_FACILITY, patientLabel: "Synthetic Patient C", prescriptionCode: "RX-8835", medicineName: "Paracetamol 650 mg", dosageInstructions: "As needed for fever (SOS)", quantity: 10, status: "handed_over", handedOverAt: new Date(now - 35 * 60_000).toISOString(), allergyWarning: null, doctorQuestion: null, doctorQuestionAt: null },
+    ];
+
+    this.bills = [
+      { id: "bill-1", facilityId: DEFAULT_FACILITY, appointmentId: "40000000-0000-4000-8000-000000000001", patientLabel: "Synthetic Patient A", amountInr: 450, description: "OPD Consultation + CBC", status: "unpaid", createdAt: new Date(now - 20 * 60_000).toISOString() },
+      { id: "bill-2", facilityId: DEFAULT_FACILITY, appointmentId: "40000000-0000-4000-8000-000000000003", patientLabel: "Synthetic Patient C", amountInr: 350, description: "OPD Consultation", status: "paid", createdAt: new Date(now - 40 * 60_000).toISOString() },
+    ];
+
+    this.notifications = [
+      { id: "not-1", facilityId: DEFAULT_FACILITY, title: "Emergency Troponin Ordered", message: "Token T-0412 marked emergency at Bench A.", severity: "emergency", read: false, createdAt: new Date(now - 4 * 60_000).toISOString() },
+      { id: "not-2", facilityId: DEFAULT_FACILITY, title: "Low Stock Alert", message: "Metformin 500 mg is below reorder level (26 left).", severity: "urgent", read: false, createdAt: new Date(now - 12 * 60_000).toISOString() },
+      { id: "not-3", facilityId: DEFAULT_FACILITY, title: "Report Released", message: "Liver Function Panel (rep-2) released to Patient View.", severity: "info", read: true, createdAt: new Date(now - 25 * 60_000).toISOString() },
+    ];
+
+    this.familyGrants = [
+      {
+        id: "fam-1",
+        facilityId: DEFAULT_FACILITY,
+        caregiverName: "Meera Patel",
+        relation: "Mother",
+        durationDays: 7,
+        expiresAt: new Date(now + 7 * 86_400_000).toISOString(),
+        revokedAt: null,
+        createdAt: new Date(now - 2 * 86_400_000).toISOString(),
+      },
+    ];
+
+    this.accessLog = [
+      {
+        id: "acc-1",
+        facilityId: DEFAULT_FACILITY,
+        actorRole: "laboratory",
+        actorLabel: "Kavita Shah (Lab)",
+        reportId: "rep-2",
+        testName: "Liver Function Panel",
+        accessedAt: new Date(now - 20 * 60_000).toISOString(),
+      },
+      {
+        id: "acc-2",
+        facilityId: DEFAULT_FACILITY,
+        actorRole: "doctor",
+        actorLabel: "Dr. Aarav Mehta",
+        reportId: "rep-2",
+        testName: "Liver Function Panel",
+        accessedAt: new Date(now - 14 * 60_000).toISOString(),
+      },
+    ];
+
+    this.carePlans.clear();
   }
 
   public getIdempotent<T>(key: string): T | undefined {
@@ -327,6 +537,202 @@ class WorkflowMemoryStore {
 
   public findAppointment(appointmentId: string): MemoryAppointment | undefined {
     return this.appointments.find((a) => a.id === appointmentId);
+  }
+
+  public listPharmacyStock(facilityId: string): PharmacyStockItem[] {
+    const scoped = this.pharmacyStock.filter((s) => s.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.pharmacyStock.filter((s) => s.facilityId === DEFAULT_FACILITY);
+  }
+
+  public findPharmacyStock(id: string): PharmacyStockItem | undefined {
+    return this.pharmacyStock.find((s) => s.id === id);
+  }
+
+  public addPharmacyStock(item: Omit<PharmacyStockItem, "id">): PharmacyStockItem {
+    const created: PharmacyStockItem = { id: `stk-${Date.now()}`, ...item };
+    this.pharmacyStock.unshift(created);
+    return created;
+  }
+
+  public listPharmacyOrders(facilityId: string): PharmacyOrder[] {
+    const scoped = this.pharmacyOrders.filter((o) => o.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.pharmacyOrders.filter((o) => o.facilityId === DEFAULT_FACILITY);
+  }
+
+  public findPharmacyOrder(id: string): PharmacyOrder | undefined {
+    return this.pharmacyOrders.find((o) => o.id === id);
+  }
+
+  public listBills(facilityId: string): VisitBill[] {
+    const scoped = this.bills.filter((b) => b.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.bills.filter((b) => b.facilityId === DEFAULT_FACILITY);
+  }
+
+  public findBill(id: string): VisitBill | undefined {
+    return this.bills.find((b) => b.id === id);
+  }
+
+  public listNotifications(facilityId: string): AppNotification[] {
+    const scoped = this.notifications.filter((n) => n.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.notifications.filter((n) => n.facilityId === DEFAULT_FACILITY);
+  }
+
+  public pushNotification(n: Omit<AppNotification, "id" | "read" | "createdAt">): AppNotification {
+    const created: AppNotification = {
+      id: `not-${Date.now()}`,
+      ...n,
+      read: false,
+      createdAt: new Date().toISOString(),
+    };
+    this.notifications.unshift(created);
+    return created;
+  }
+
+  public markAllNotificationsRead(facilityId: string): void {
+    for (const n of this.notifications) {
+      if (n.facilityId === facilityId || n.facilityId === DEFAULT_FACILITY) {
+        n.read = true;
+      }
+    }
+  }
+
+  public listCarePlans(encounterId: string): CarePlanEntry[] {
+    return this.carePlans.get(encounterId) ?? [];
+  }
+
+  public addCarePlan(encounterId: string, entry: Omit<CarePlanEntry, "id" | "createdAt">): CarePlanEntry {
+    const created: CarePlanEntry = {
+      id: `cp-${Date.now()}`,
+      ...entry,
+      createdAt: new Date().toISOString(),
+    };
+    const existing = this.carePlans.get(encounterId) ?? [];
+    this.carePlans.set(encounterId, [created, ...existing]);
+    return created;
+  }
+
+  public computeReportSealHash(report: ReportRecord): string {
+    const canonical = JSON.stringify({
+      id: report.id,
+      testName: report.testName,
+      releasedAt: report.releasedAt,
+      rows: report.rows.map((r) => ({
+        analyte: r.analyte,
+        value: r.value,
+        unit: r.unit,
+        referenceRange: r.referenceRange,
+        flag: r.flag,
+      })),
+    });
+    return createHash("sha256").update(canonical).digest("hex");
+  }
+
+  public sealReport(report: ReportRecord): { sealHash: string; sealCode: string } {
+    const sealHash = this.computeReportSealHash(report);
+    const short = sealHash.slice(0, 12).toUpperCase();
+    const sealCode = `${short.slice(0, 4)}-${short.slice(4, 8)}-${short.slice(8, 12)}`;
+    report.sealHash = sealHash;
+    report.sealCode = sealCode;
+    return { sealHash, sealCode };
+  }
+
+  public computeQueueImpact(
+    facilityId: string,
+    orderId: string,
+    targetPriority: PriorityLevel,
+    minutesPerSample = 4
+  ): QueueImpactResult | null {
+    const active = this.listQueue(facilityId).filter(
+      (q) => q.status !== "released" && q.status !== "cancelled"
+    );
+    const target = active.find((q) => q.id === orderId);
+    if (!target) return null;
+
+    const beforeWaits = new Map<string, number>();
+    active.forEach((q, idx) => beforeWaits.set(q.id, idx * minutesPerSample));
+
+    const simulated = active
+      .map((q) => (q.id === orderId ? { ...q, priority: targetPriority } : q))
+      .sort((a, b) => {
+        const pDiff = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+        if (pDiff !== 0) return pDiff;
+        return a.insertionSequence - b.insertionSequence;
+      });
+
+    const affected: QueueImpactItem[] = [];
+    simulated.forEach((q, idx) => {
+      const before = beforeWaits.get(q.id) ?? 0;
+      const after = idx * minutesPerSample;
+      const delta = after - before;
+      if (delta !== 0) {
+        affected.push({
+          id: q.id,
+          token: q.token,
+          testName: q.testName,
+          beforeWaitMin: before,
+          afterWaitMin: after,
+          deltaMin: delta,
+        });
+      }
+    });
+
+    const targetAfterIdx = simulated.findIndex((q) => q.id === orderId);
+    const targetDeltaMin = targetAfterIdx * minutesPerSample - (beforeWaits.get(orderId) ?? 0);
+
+    return {
+      orderId,
+      targetPriority,
+      targetToken: target.token,
+      minutesPerSample,
+      targetDeltaMin,
+      affected,
+    };
+  }
+
+  public listFamilyGrants(facilityId: string): FamilyGrant[] {
+    const scoped = this.familyGrants.filter((g) => g.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.familyGrants.filter((g) => g.facilityId === DEFAULT_FACILITY);
+  }
+
+  public createFamilyGrant(input: {
+    facilityId: string;
+    caregiverName: string;
+    relation: string;
+    durationDays: number;
+  }): FamilyGrant {
+    const now = Date.now();
+    const grant: FamilyGrant = {
+      id: `fam-${now}-${Math.random().toString(36).slice(2, 5)}`,
+      facilityId: input.facilityId,
+      caregiverName: input.caregiverName.trim(),
+      relation: input.relation.trim(),
+      durationDays: input.durationDays,
+      expiresAt: new Date(now + input.durationDays * 86_400_000).toISOString(),
+      revokedAt: null,
+      createdAt: new Date(now).toISOString(),
+    };
+    this.familyGrants.unshift(grant);
+    return grant;
+  }
+
+  public revokeFamilyGrant(id: string): FamilyGrant | null {
+    const grant = this.familyGrants.find((g) => g.id === id);
+    if (!grant) return null;
+    grant.revokedAt = new Date().toISOString();
+    return grant;
+  }
+
+  public recordAccess(entry: Omit<RecordAccessEntry, "id" | "accessedAt">): void {
+    this.accessLog.unshift({
+      id: `acc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      ...entry,
+      accessedAt: new Date().toISOString(),
+    });
+  }
+
+  public listAccessLog(facilityId: string): RecordAccessEntry[] {
+    const scoped = this.accessLog.filter((a) => a.facilityId === facilityId);
+    return scoped.length > 0 ? scoped : this.accessLog.filter((a) => a.facilityId === DEFAULT_FACILITY);
   }
 }
 

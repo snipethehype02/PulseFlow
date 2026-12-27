@@ -135,6 +135,14 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
+      workflowStore.recordAccess({
+        facilityId: req.staff.facilityId,
+        actorRole: req.staff.role,
+        actorLabel: req.staff.displayName,
+        reportId: report.id,
+        testName: report.testName,
+      });
+
       return { report };
     }
   );
@@ -204,11 +212,98 @@ export const reportRoutes: FastifyPluginAsync = async (app) => {
         });
       }
 
+      if (report.isCritical && !report.doctorAcknowledgedAt) {
+        return reply.status(409).send({
+          code: "CRITICAL_REQUIRES_DOCTOR_ACK",
+          message: "Critical result is on hold until a doctor acknowledges it.",
+          correlationId: req.id,
+        });
+      }
+
       report.status = "released";
       report.releasedAt = report.releasedAt ?? new Date().toISOString();
+      workflowStore.sealReport(report);
       workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "report.release", "success");
 
       return { report };
+    }
+  );
+
+  // POST /reports/:id/acknowledge — doctor acknowledges a critical result to clear hold
+  app.post(
+    "/:id/acknowledge",
+    {
+      preHandler: [app.requireRole("doctor")],
+      schema: {
+        tags: ["reports"],
+        summary: "Doctor acknowledges a critical lab result before release",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Report not found.", correlationId: req.id });
+      }
+
+      report.doctorAcknowledgedAt = new Date().toISOString();
+      report.doctorAcknowledgedBy = req.staff.displayName;
+      workflowStore.pushNotification({
+        facilityId: req.staff.facilityId,
+        title: "Critical Result Acknowledged",
+        message: `${req.staff.displayName} acknowledged ${report.testName} (${report.id}). Ready for release.`,
+        severity: "info",
+      });
+      workflowStore.recordAudit(req.staff.facilityId, req.staff.id, "report.critical_ack", "success");
+      return { report };
+    }
+  );
+
+  // GET /reports/:id/verify-seal — recompute SHA-256 integrity seal for released report
+  app.get(
+    "/:id/verify-seal",
+    {
+      preHandler: [app.requireRole("doctor", "laboratory", "patient_assisted")],
+      schema: {
+        tags: ["reports"],
+        summary: "Verify SHA-256 integrity seal of a released report",
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["id"],
+          properties: { id: { type: "string" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { id } = req.params as { id: string };
+      const report = workflowStore.findReport(id, req.staff.facilityId);
+      if (!report) {
+        return reply.status(404).send({ code: "NOT_FOUND", message: "Report not found.", correlationId: req.id });
+      }
+      if (report.status !== "released" || !report.sealHash) {
+        return reply.status(409).send({
+          code: "NOT_SEALED",
+          message: "Only released reports carry an integrity seal.",
+          correlationId: req.id,
+        });
+      }
+
+      const recomputed = workflowStore.computeReportSealHash(report);
+      const valid = recomputed === report.sealHash;
+      return {
+        reportId: report.id,
+        valid,
+        sealCode: report.sealCode ?? null,
+        sealHash: report.sealHash,
+        verifiedAt: new Date().toISOString(),
+      };
     }
   );
 

@@ -101,6 +101,8 @@
     "reception": "રિસેપ્શન",
     "doctor": "ક્લિનિક",
     "laboratory": "લેબ",
+    "pharmacy": "ફાર્મસી",
+    "patientPortal": "દર્દી પોર્ટલ",
     "operations": "ઓપરેશન્સ",
     "designSystem": "ઘટકો",
     "help": "સહાય"
@@ -398,5 +400,106 @@
     "medicationsTitle": "દવાની નોંધો",
     "actionsTitle": "તમે કરી શકો તેવી નાની બાબતો",
     "tryAnother": "બીજી ફાઇલ તપાસો"
+  },
+  "pharmacy": {
+    "title": "ફાર્મસી અને વિતરણ",
+    "handOverTitle": "પ્રિસ્ક્રિપ્શન વિતરણ કતાર",
+    "handOverBtn": "દવા આપો",
+    "handedOver": "આપી દીધી",
+    "pending": "બાકી",
+    "stockTitle": "દવા સ્ટોક ઇન્વેન્ટરી",
+    "lowStock": "ઓછો સ્ટોક",
+    "inStock": "સ્ટોકમાં છે",
+    "addMedicine": "દવા ઉમેરો",
+    "medicineName": "દવાનું નામ",
+    "strength": "માત્રા",
+    "quantity": "જથ્થો",
+    "batch": "બેચ",
+    "expiry": "સમાપ્તિ",
+    "expiringSoon": "જલ્દી પૂરી થશે",
+    "askDoctor": "ડૉક્ટરને પૂછો",
+    "askDoctorPlaceholder": "ડોઝ કે એલર્જી વિશે પૂછો...",
+    "sendQuery": "પ્રશ્ન મોકલો",
+    "querySent": "ડૉક્ટરને મોકલાયું"
+  },
+  "patientPortal": {
+    "title": "દર્દી સેલ્ફ-સર્વિસ",
+    "nexusCardTitle": "ડિજિટલ નેક્સસ ID",
+    "nexusCardHint": "ઝડપી ચેક-ઇન માટે રિસેપ્શન પર આ QR બતાવો.",
+    "doseTrackerTitle": "આજનો ડોઝ ટ્રેકર",
+    "doseTaken": "લીધો",
+    "doseDue": "બાકી",
+    "releasedReportsTitle": "મારા જારી થયેલા રિપોર્ટ્સ",
+    "noReleasedReports": "હજી કોઈ જારી થયેલો રિપોર્ટ નથી."
+  },
+  "notifications": {
+    "title": "સૂચનાઓ",
+    "markAllRead": "બધું વાંચેલું કરો",
+    "empty": "કોઈ નવી સૂચના નથી."
+  },
+  "lockScreen": {
+    "lockBtn": "લોક",
+    "title": "વર્કસ્ટેશન લોક છે",
+    "subtitle": "તમે દૂર હોવ ત્યારે ક્લિનિકલ ડેટા સુરક્ષિત રીતે છુપાયેલો છે.",
+    "unlockBtn": "સત્ર અનલોક કરો"
+  },
+  "billing": {
+    "title": "મુલાકાત બિલિંગ અને રસીદો",
+    "markPaid": "ચૂકવેલ કરો",
+    "cancelBill": "રદ કરો",
+    "paid": "ચૂકવેલ",
+    "unpaid": "બાકી",
+    "cancelled": "રદ",
+    "undoCheckIn": "ચેક-ઇન પાછું લો",
+    "markMissed": "ગેરહાજર કરો"
+  },
+  "carePlan": {
+    "title": "સ્ટ્રક્ચર્ડ કેર પ્લાન",
+    "medicine": "દવા",
+    "schedule": "સમયપત્રક (દા.ત. BD ભોજન પછી)",
+    "followUpDays": "ફોલો-અપ (દિવસ)",
+    "addPlan": "કેર પ્લાનમાં ઉમેરો"
+  },
+  "careLine": {
+    "title": "કેર લાઇન — તમારી સંભાળ અત્યારે કોની પાસે છે",
+    "patient": "તમે",
+    "reception": "રિસેપ્શન",
+    "lab": "લેબ",
+    "doctor": "ડૉક્ટર",
+    "pharmacy": "ફાર્મસી",
+    "activeNow": "સક્રિય"
+  },
+  "family": {
+    "title": "પરિવાર અને કેરગિવર ઍક્સેસ",
+    "subtitle": "થોડા સમય માટે મુલાકાત અને ડોઝ શેર કરો — ગમે ત્યારે બંધ કરો.",
+    "caregiverName": "કેરગિવરનું નામ",
+    "relation": "સંબંધ",
+    "durationDays": "દિવસ",
+    "grantBtn": "ઍક્સેસ આપો",
+    "revokeBtn": "રદ કરો",
+    "revoked": "રદ કરેલ",
+    "active": "સક્રિય",
+    "accessLogTitle": "મારો રિપોર્ટ કોણે જોયો"
+  },
+  "seal": {
+    "verifyBtn": "સીલ ચકાસો",
+    "verified": "સીલ માન્ય છે",
+    "invalid": "ચેડાની ચેતવણી",
+    "explainBtn": "ટેસ્ટ સમજો",
+    "explainTitle": "સરળ ભાષામાં ટેસ્ટની માહિતી",
+    "sourceNote": "સ્રોત: MedlinePlus (U.S. National Library of Medicine) — ફક્ત જાહેર ટેસ્ટ કોડ મોકલાય છે."
+  },
+  "criticalHold": {
+    "banner": "ગંભીર લેબ હોલ્ડ — ડૉક્ટરની સ્વીકૃતિ જરૂરી",
+    "holdBadge": "ડૉક્ટરની રાહમાં",
+    "ackBtn": "ગંભીર પરિણામ સ્વીકારો",
+    "ackedBadge": "ડૉક્ટરે સ્વીકાર્યું",
+    "releaseBlocked": "ડૉક્ટરની સ્વીકૃતિ સુધી રોકાયેલ"
+  },
+  "queueImpact": {
+    "title": "રાહ સમય પર અસર (બંને બાજુ)",
+    "movesSooner": "વહેલું થશે",
+    "waitsLonger": "વધુ રાહ જોશે",
+    "unchanged": "કુલ લેબ સમય સમાન રહે છે."
   }
 }

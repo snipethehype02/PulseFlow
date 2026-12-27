@@ -18,6 +18,8 @@ import { queueRoutes } from "./modules/queue/routes.js";
 import { reportRoutes } from "./modules/reports/routes.js";
 import { operationsRoutes } from "./modules/operations/routes.js";
 import { docSummaryRoutes } from "./modules/doc-summary/routes.js";
+import { pharmacyRoutes } from "./modules/pharmacy/routes.js";
+import { familyRoutes } from "./modules/family/routes.js";
 
 export async function buildApp() {
   const app = Fastify({
@@ -114,6 +116,8 @@ export async function buildApp() {
   await app.register(reportRoutes, { prefix: "/reports" });
   await app.register(operationsRoutes, { prefix: "/operations" });
   await app.register(docSummaryRoutes, { prefix: "/doc-summary" });
+  await app.register(pharmacyRoutes, { prefix: "/pharmacy" });
+  await app.register(familyRoutes, { prefix: "/family" });
 
   // ─── Health check ───────────────────────────────────────────────────────────
   app.get("/health", { schema: { hide: true } }, async () => ({

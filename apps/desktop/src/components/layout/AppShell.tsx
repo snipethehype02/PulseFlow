@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BarChart3,
+  Bell,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -11,9 +12,12 @@ import {
   Globe,
   HelpCircle,
   Layers,
+  Lock,
   LogOut,
+  Pill,
   RefreshCw,
   Stethoscope,
+  UserCheck,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -53,9 +57,15 @@ import { ReceptionWorkspace } from "../workspaces/ReceptionWorkspace";
 import { DoctorWorkspace } from "../workspaces/DoctorWorkspace";
 import { LabWorkspace } from "../workspaces/LabWorkspace";
 import { OperationsWorkspace } from "../workspaces/OperationsWorkspace";
+import { PharmacyWorkspace } from "../workspaces/PharmacyWorkspace";
+import { PatientWorkspace } from "../workspaces/PatientWorkspace";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { PatientHealthGuide } from "../assistant/PatientHealthGuide";
 import { DocumentSummarizer } from "../doc-summary/DocumentSummarizer";
+import {
+  useMarkNotificationsRead,
+  useNotifications,
+} from "../../lib/queries/pharmacy";
 import type { AppTheme } from "../../app/App";
 
 interface AppShellProps {
@@ -63,7 +73,14 @@ interface AppShellProps {
   onThemeChange: (theme: AppTheme) => void;
 }
 
-type NavKey = "reception" | "doctor" | "laboratory" | "operations" | "components";
+type NavKey =
+  | "reception"
+  | "doctor"
+  | "laboratory"
+  | "pharmacy"
+  | "patientPortal"
+  | "operations"
+  | "components";
 
 interface SyntheticOrder {
   id: string;
@@ -96,19 +113,27 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
   } = useConnectionStore();
 
   const initialNav: NavKey =
-    session && session.staffMember.role !== "patient_assisted"
-      ? session.staffMember.role
-      : "reception";
+    session?.staffMember.role === "patient_assisted"
+      ? "patientPortal"
+      : session?.staffMember.role
+        ? (session.staffMember.role as NavKey)
+        : "reception";
 
   const [activeNav, setActiveNav] = useState<NavKey>(initialNav);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<BentoOrderSummary | null>(null);
 
   if (!session) return null;
 
   const { staffMember } = session;
   const connectionState = resolveConnectionState(browserOnline, previewMode);
+  const notificationsQuery = useNotifications(staffMember.facilityId);
+  const markReadMutation = useMarkNotificationsRead(staffMember.facilityId);
+  const notifications = notificationsQuery.data?.items ?? [];
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const navItems: readonly {
     key: NavKey;
@@ -118,6 +143,8 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
     { key: "reception", label: t("nav.reception"), Icon: ClipboardCheck },
     { key: "doctor", label: t("nav.doctor"), Icon: Stethoscope },
     { key: "laboratory", label: t("nav.laboratory"), Icon: FlaskConical },
+    { key: "pharmacy", label: t("nav.pharmacy"), Icon: Pill },
+    { key: "patientPortal", label: t("nav.patientPortal"), Icon: UserCheck },
     { key: "operations", label: t("nav.operations"), Icon: BarChart3 },
     { key: "components", label: t("nav.designSystem"), Icon: Layers },
   ];
@@ -256,6 +283,30 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
           </label>
 
           <ThemeSwitcher theme={theme} onThemeChange={onThemeChange} />
+
+          <button
+            type="button"
+            onClick={() => setNotifOpen(true)}
+            aria-label={t("notifications.title")}
+            className="relative inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm font-medium text-ink hover:border-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <Bell className="h-4 w-4 text-action shrink-0" aria-hidden="true" />
+            {unreadCount > 0 && (
+              <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-urgent px-1.5 text-[11px] font-bold text-white">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLocked(true)}
+            aria-label={t("lockScreen.lockBtn")}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <Lock className="h-3.5 w-3.5 text-ink2 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">{t("lockScreen.lockBtn")}</span>
+          </button>
 
           <Badge
             variant={
@@ -517,6 +568,12 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
                     onInspectOrder={(order) => setSelectedOrder(order)}
                   />
                 )}
+                {activeNav === "pharmacy" && (
+                  <PharmacyWorkspace facilityId={staffMember.facilityId} />
+                )}
+                {activeNav === "patientPortal" && (
+                  <PatientWorkspace facilityId={staffMember.facilityId} />
+                )}
                 {activeNav === "operations" && (
                   <OperationsWorkspace facilityId={staffMember.facilityId} />
                 )}
@@ -638,6 +695,86 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
 
       <DocumentSummarizer />
       <PatientHealthGuide facilityId={staffMember.facilityId} />
+
+      {/* ─── Notifications Dialog ────────────────────────────────────────── */}
+      <Dialog
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        title={t("notifications.title")}
+        closeLabel={t("close")}
+        size="md"
+        footer={
+          <div className="flex items-center justify-between gap-2 w-full">
+            <Button
+              variant="outline"
+              disabled={unreadCount === 0 || markReadMutation.isPending}
+              onClick={() => void markReadMutation.mutateAsync()}
+            >
+              {t("notifications.markAllRead")}
+            </Button>
+            <Button variant="primary" onClick={() => setNotifOpen(false)}>
+              {t("done")}
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-2.5">
+          {notifications.length === 0 ? (
+            <p className="text-sm text-ink2">{t("notifications.empty")}</p>
+          ) : (
+            notifications.map((n) => (
+              <div
+                key={n.id}
+                className="rounded-xl border border-line bg-surface p-3 flex flex-col gap-1"
+                style={{ opacity: n.read ? 0.72 : 1 }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-ink">{n.title}</span>
+                  <Badge
+                    variant={
+                      n.severity === "emergency"
+                        ? "emergency"
+                        : n.severity === "urgent"
+                          ? "urgent"
+                          : "action"
+                    }
+                    size="sm"
+                  >
+                    {n.severity}
+                  </Badge>
+                </div>
+                <p className="text-xs text-ink2 leading-relaxed">{n.message}</p>
+              </div>
+            ))
+          )}
+        </div>
+      </Dialog>
+
+      {/* ─── Workstation Lock Overlay ────────────────────────────────────── */}
+      {locked && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/90 backdrop-blur-xl p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("lockScreen.title")}
+        >
+          <Card variant="elevated" padding="lg" className="max-w-sm w-full text-center flex flex-col items-center gap-4 rounded-[26px]">
+            <span
+              className="inline-flex h-14 w-14 items-center justify-center rounded-2xl"
+              style={{ backgroundColor: "var(--pf-action-soft)", color: "var(--pf-action)" }}
+            >
+              <Lock className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-xl font-bold text-ink">{t("lockScreen.title")}</h2>
+              <p className="text-sm text-ink2">{t("lockScreen.subtitle")}</p>
+            </div>
+            <Button variant="primary" size="lg" fullWidth onClick={() => setLocked(false)}>
+              {t("lockScreen.unlockBtn")}
+            </Button>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

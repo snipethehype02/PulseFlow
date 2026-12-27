@@ -101,6 +101,8 @@
     "reception": "Reception",
     "doctor": "Clinic",
     "laboratory": "Lab",
+    "pharmacy": "Pharmacy",
+    "patientPortal": "Patient Portal",
     "operations": "Operations",
     "designSystem": "Components",
     "help": "Help"
@@ -398,5 +400,106 @@
     "medicationsTitle": "Prescription Notes",
     "actionsTitle": "Small Things You Can Do",
     "tryAnother": "Summarize another file"
+  },
+  "pharmacy": {
+    "title": "Pharmacy & Dispensing",
+    "handOverTitle": "Prescription Hand-Over Queue",
+    "handOverBtn": "Hand over",
+    "handedOver": "Handed over",
+    "pending": "Pending",
+    "stockTitle": "Medicine Stock Inventory",
+    "lowStock": "Low stock",
+    "inStock": "In stock",
+    "addMedicine": "Add medicine",
+    "medicineName": "Medicine name",
+    "strength": "Strength",
+    "quantity": "Qty",
+    "batch": "Batch",
+    "expiry": "Exp",
+    "expiringSoon": "Expiring soon",
+    "askDoctor": "Ask Doctor",
+    "askDoctorPlaceholder": "Clarify dosage or allergy...",
+    "sendQuery": "Send Query",
+    "querySent": "Sent to doctor"
+  },
+  "patientPortal": {
+    "title": "Patient Self-Service",
+    "nexusCardTitle": "Digital Nexus ID",
+    "nexusCardHint": "Show this QR pass at Reception for fast check-in.",
+    "doseTrackerTitle": "Today's Dose Tracker",
+    "doseTaken": "Taken",
+    "doseDue": "Due",
+    "releasedReportsTitle": "My Released Reports",
+    "noReleasedReports": "No released reports yet. Check back after verification."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "empty": "No new alerts."
+  },
+  "lockScreen": {
+    "lockBtn": "Lock",
+    "title": "Workstation Locked",
+    "subtitle": "Clinical data is hidden while you step away.",
+    "unlockBtn": "Unlock Session"
+  },
+  "billing": {
+    "title": "Visit Billing & Receipts",
+    "markPaid": "Mark paid",
+    "cancelBill": "Cancel",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "cancelled": "Cancelled",
+    "undoCheckIn": "Undo check-in",
+    "markMissed": "Mark missed"
+  },
+  "carePlan": {
+    "title": "Structured Care Plan",
+    "medicine": "Medicine",
+    "schedule": "Schedule (e.g. BD after food)",
+    "followUpDays": "Follow-up (days)",
+    "addPlan": "Add to Care Plan"
+  },
+  "careLine": {
+    "title": "Care Line — Whose Hands Your Care Is In",
+    "patient": "You",
+    "reception": "Reception",
+    "lab": "Lab",
+    "doctor": "Doctor",
+    "pharmacy": "Pharmacy",
+    "activeNow": "Active"
+  },
+  "family": {
+    "title": "Family & Caregiver Access",
+    "subtitle": "Share visits and doses temporarily — revoke anytime.",
+    "caregiverName": "Caregiver name",
+    "relation": "Relation",
+    "durationDays": "Days",
+    "grantBtn": "Share Access",
+    "revokeBtn": "Revoke",
+    "revoked": "Revoked",
+    "active": "Active",
+    "accessLogTitle": "Who Opened My Records"
+  },
+  "seal": {
+    "verifyBtn": "Verify Seal",
+    "verified": "Seal Valid",
+    "invalid": "Tamper Alert",
+    "explainBtn": "Explain Test",
+    "explainTitle": "Plain-Language Test Guide",
+    "sourceNote": "Source: MedlinePlus (U.S. National Library of Medicine) — only the public test code is sent."
+  },
+  "criticalHold": {
+    "banner": "Critical Lab Hold — Doctor Acknowledgment Required",
+    "holdBadge": "Awaiting Doctor Ack",
+    "ackBtn": "Acknowledge Critical Result",
+    "ackedBadge": "Acknowledged by Doctor",
+    "releaseBlocked": "Held until doctor acknowledges"
+  },
+  "queueImpact": {
+    "title": "Wait-Time Impact (Both Sides)",
+    "movesSooner": "moves sooner",
+    "waitsLonger": "waits longer",
+    "unchanged": "Total lab processing time stays the same."
   }
 }
