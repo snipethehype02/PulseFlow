@@ -55,6 +55,7 @@ import { LabWorkspace } from "../workspaces/LabWorkspace";
 import { OperationsWorkspace } from "../workspaces/OperationsWorkspace";
 import { ComponentShowcase } from "./ComponentShowcase";
 import { PatientHealthGuide } from "../assistant/PatientHealthGuide";
+import { DocumentSummarizer } from "../doc-summary/DocumentSummarizer";
 import type { AppTheme } from "../../app/App";
 
 interface AppShellProps {
@@ -635,6 +636,7 @@ export function AppShell({ theme, onThemeChange }: AppShellProps) {
         </div>
       </Dialog>
 
+      <DocumentSummarizer />
       <PatientHealthGuide facilityId={staffMember.facilityId} />
     </div>
   );

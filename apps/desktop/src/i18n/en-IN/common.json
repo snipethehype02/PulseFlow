@@ -380,5 +380,23 @@
         "summary": "Back pain often comes from muscle strain, posture, or prolonged sitting. Gentle movement and ergonomic support can help; consult a doctor if pain radiates down your leg or causes numbness."
       }
     }
+  },
+  "docSummary": {
+    "fabLabel": "Summarize File",
+    "title": "Prescription & Report Summarizer",
+    "subtitle": "Upload a prescription or hospital file (PDF, image, or TXT) for a simple, humane summary.",
+    "uploadLabel": "Choose prescription or hospital file",
+    "uploadHint": "Supports PDF, PNG/JPG (OCR), or TXT up to 8 MB · Processed locally",
+    "analyzing": "Reading & summarizing your file...",
+    "severityLabel": "Overall Status",
+    "severity": {
+      "critical": "Critical",
+      "moderate": "Moderate",
+      "normal": "Normal"
+    },
+    "findingsTitle": "Key Findings",
+    "medicationsTitle": "Prescription Notes",
+    "actionsTitle": "Small Things You Can Do",
+    "tryAnother": "Summarize another file"
   }
 }

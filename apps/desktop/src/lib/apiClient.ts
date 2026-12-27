@@ -59,11 +59,17 @@ export const apiClient = {
   get: <T>(path: string, token?: string) =>
     request<T>(path, { method: "GET", token }),
 
-  post: <T>(path: string, body: unknown, token?: string) =>
+  post: <T>(
+    path: string,
+    body: unknown,
+    token?: string,
+    options?: { signal?: AbortSignal }
+  ) =>
     request<T>(path, {
       method: "POST",
       body: JSON.stringify(body),
       token,
+      signal: options?.signal,
     }),
 
   patch: <T>(path: string, body: unknown, token?: string) =>
